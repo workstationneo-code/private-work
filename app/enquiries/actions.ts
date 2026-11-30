@@ -36,9 +36,9 @@ export async function convertEnquiryAction(id: string): Promise<{error?:string}|
   if (!display_name) return { error:"Add a contact or company name before converting this enquiry." };
 
   const email = String(enquiry.email ?? "").trim().toLowerCase();
-  const phone = String(enquiry.phone ?? "").replace(/[^+\\d]/g, "");
+  const phone = String(enquiry.phone ?? "").replace(/[^+\d]/g, "");
   if (email) {
-    const { data: match, error: matchError } = await supabase.from("clients").select("id").eq("email", email).is("archived_at", null).limit(1).maybeSingle();
+    const { data: match, error: matchError } = await supabase.from("clients").select("id").ilike("email", email).is("archived_at", null).limit(1).maybeSingle();
     if (matchError) return { error:"Could not check for duplicate clients. Please retry." };
     if (match) return { error:"A client with this email already exists. Review the Clients directory before converting." };
   }
