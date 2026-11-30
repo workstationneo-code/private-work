@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient as createSupabaseClient } from "@/lib/supabase/server";
 import { ClientCreateForm } from "./client-create-form";
-import { ArrowLeft, Building2, Mail, Phone, Plus, Search, Users } from "lucide-react";
+import { ArrowLeft, Building2, Mail, Phone, Search, Users, ExternalLink } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +48,7 @@ export default async function ClientsPage() {
           {error ? <div className="p-8 text-center text-sm text-rose-600">Could not load clients. Check that the Clientflow database migration has been applied and your account is a workspace member.</div> :
           clients.length === 0 ? <div className="px-6 py-16 text-center"><div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-indigo-50 text-indigo-500"><Building2 size={22}/></div><h2 className="font-semibold">Your client directory is ready</h2><p className="mx-auto mt-2 max-w-sm text-sm text-slate-500">Add your first client to start building a shared business history.</p></div> :
           clients.map((client) => <div key={client.id} className="grid grid-cols-[minmax(180px,1.5fr)_minmax(130px,1fr)_minmax(130px,1fr)_110px_120px] items-center gap-3 border-b border-slate-100 px-5 py-4 last:border-0 max-md:grid-cols-1">
-            <div><div className="font-semibold">{client.display_name}</div><div className="mt-1 text-xs text-slate-400">{client.company_name || "Individual client"}</div></div>
+            <div><div className="flex items-center gap-2 font-semibold">{client.display_name}<ExternalLink size={12} className="text-slate-300 opacity-0 transition group-hover:opacity-100"/></div><div className="mt-1 text-xs text-slate-400">{client.company_name || "Individual client"}</div></div>
             <div className="space-y-1 text-xs text-slate-500">{client.email && <div className="flex items-center gap-2"><Mail size={13}/>{client.email}</div>}{client.phone && <div className="flex items-center gap-2"><Phone size={13}/>{client.phone}</div>}{!client.email && !client.phone && "No contact details"}</div>
             <div><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium capitalize text-indigo-600">{client.lifecycle_stage}</span></div>
             <div className="text-sm font-semibold">{client.deal_value == null ? "—" : new Intl.NumberFormat("en", {style:"currency",currency:client.currency_code,maximumFractionDigits:0}).format(client.deal_value)}</div>
