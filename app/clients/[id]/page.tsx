@@ -29,6 +29,7 @@ export default async function ClientProfilePage({ params }: { params: Promise<{ 
         </div>
         <div className="grid gap-5">
           <ClientDetailForm client={client}/>
+          <ClientContacts clientId={id} contacts={contacts ?? []}/>
           <ClientNotes clientId={id} notes={notes ?? []}/>
         </div>
       </div>
