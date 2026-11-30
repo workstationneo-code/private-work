@@ -46,7 +46,7 @@ export async function addClientNoteAction(id: string, formData: FormData): Promi
   revalidatePath(`/clients/${id}`);
 }
 
-export async function archiveClientAction(id: string): Promise<{ error?: string } | void> {
+export async function archiveClientAction(id: string, _formData?: FormData): Promise<{ error?: string } | void> {
   const { supabase } = await requireMember();
   const { error } = await supabase.from("clients").update({ archived_at: new Date().toISOString(), lifecycle_stage: "archived" }).eq("id", id).is("archived_at", null);
   if (error) return { error: "Could not archive this client. Please try again." };
