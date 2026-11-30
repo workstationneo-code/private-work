@@ -35,7 +35,7 @@ export async function updateClientAction(id: string, formData: FormData): Promis
   if (error) return { error: "Could not update this client. Please check the database setup and try again." };
   await supabase.from("activity_logs").insert({ actor_id: user.id, entity_type: "client", entity_id: id, action: "client.updated", details: { display_name } });
   revalidatePath("/clients");
-  revalidatePath(\`/clients/\${id}\`);
+  revalidatePath("/clients/" + id);
 }
 
 export async function addClientNoteAction(id: string, formData: FormData): Promise<{ error?: string } | void> {
@@ -45,7 +45,7 @@ export async function addClientNoteAction(id: string, formData: FormData): Promi
   const { error } = await supabase.from("client_notes").insert({ client_id: id, body, created_by: user.id });
   if (error) return { error: "Could not save the note. Please try again." };
   await supabase.from("activity_logs").insert({ actor_id: user.id, entity_type: "client", entity_id: id, action: "client.note_added" });
-  revalidatePath(\`/clients/\${id}\`);
+  revalidatePath("/clients/" + id);
 }
 
 export async function archiveClientAction(id: string, _formData?: FormData): Promise<{ error?: string } | void> {
