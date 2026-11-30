@@ -16,12 +16,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const length = Number(request.headers.get("content-length") ?? "0");
-  if (length > 65536) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
-
   let payload: Record<string, unknown>;
   try {
-    payload = await request.json();
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 65536) {
+      return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+    }
+    payload = JSON.parse(rawBody);
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("Invalid body");
   } catch {
     return NextResponse.json({ error: "Send a valid JSON object" }, { status: 400 });
