@@ -129,3 +129,33 @@ function Field({label,name,defaultValue,type="text",required=false}:{label:strin
 function Info({label,value}:{label:string;value:string|null|undefined}) {
   return <div><div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</div><div className="mt-1 break-words text-sm text-slate-700">{value || "Not provided"}</div></div>;
 }
+
+
+export function ClientActivity({ activity }: { activity: {id:string;actor_id:string|null;action:string;details:Record<string,unknown>|null;created_at:string}[] }) {
+  const labels: Record<string,string> = {
+    "client.updated": "Client information updated",
+    "client.note_added": "Internal note added",
+    "client.archived": "Client archived",
+    "client.contact_added": "Contact person added",
+    "client.contact_removed": "Contact person removed"
+  };
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 className="text-base font-bold">Activity timeline</h2>
+      <p className="mt-1 text-xs text-slate-500">Recent changes and actions recorded for this client.</p>
+      <div className="mt-5 space-y-4">
+        {activity.length === 0 ? <p className="rounded-lg bg-slate-50 p-4 text-xs text-slate-500">No activity recorded yet.</p> : activity.map(item => (
+          <article key={item.id} className="flex gap-3">
+            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-500"/>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-slate-700">{labels[item.action] ?? item.action.replaceAll(".", " ")}</p>
+              {typeof item.details?.display_name === "string" && <p className="mt-1 text-xs text-slate-500">Name: {item.details.display_name}</p>}
+              {typeof item.details?.full_name === "string" && <p className="mt-1 text-xs text-slate-500">Contact: {item.details.full_name}</p>}
+              <time className="mt-1 block text-[11px] text-slate-400">{new Date(item.created_at).toLocaleString()}</time>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
