@@ -56,3 +56,29 @@ export async function archiveClientAction(id: string, _formData?: FormData): Pro
   revalidatePath("/clients");
   redirect("/clients");
 }
+
+export async function addClientContactAction(id: string, formData: FormData): Promise<{ error?: string } | void> {
+  const { supabase, user } = await requireMember();
+  const full_name = String(formData.get("full_name") ?? "").trim();
+  const job_title = String(formData.get("job_title") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const phone = String(formData.get("phone") ?? "").trim();
+  const whatsapp_phone = String(formData.get("whatsapp_phone") ?? "").trim();
+  if (!full_name || full_name.length > 120) return { error: "Enter a contact name (up to 120 characters)." };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid contact email." };
+  const { error } = await supabase.from("client_contacts").insert({
+    client_id: id, full_name, job_title: job_title || null,
+    email: email || null, phone: phone || null, whatsapp_phone: whatsapp_phone || null
+  });
+  if (error) return { error: "Could not add this contact. Please try again." };
+  await supabase.from("activity_logs").insert({ actor_id: user.id, entity_type: "client", entity_id: id, action: "client.contact_added", details: { full_name } });
+  revalidatePath("/clients/" + id);
+}
+
+export async function deleteClientContactAction(id: string, contactId: string): Promise<void> {
+  const { supabase, user } = await requireMember();
+  const { error } = await supabase.from("client_contacts").delete().eq("id", contactId).eq("client_id", id);
+  if (error) throw new Error("Could not remove this contact.");
+  await supabase.from("activity_logs").insert({ actor_id: user.id, entity_type: "client", entity_id: id, action: "client.contact_removed" });
+  revalidatePath("/clients/" + id);
+}
