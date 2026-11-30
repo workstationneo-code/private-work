@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient as createSupabaseClient } from "@/lib/supabase/server";
 import { ArrowLeft, Archive, Building2, CalendarDays } from "lucide-react";
-import { ClientActivity, ClientContacts, ClientDetailForm, ClientNotes } from "./client-detail-form";
+import { ClientActivity, ClientCommunications, ClientContacts, ClientDetailForm, ClientNotes } from "./client-detail-form";
 import { archiveClientAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -13,11 +13,12 @@ export default async function ClientProfilePage({ params }: { params: Promise<{ 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [{ data: client, error }, { data: notes }, { data: contacts }, { data: activity }] = await Promise.all([
+  const [{ data: client, error }, { data: notes }, { data: contacts }, { data: activity }, { data: communications }] = await Promise.all([
     supabase.from("clients").select("id,display_name,company_name,email,phone,website_url,lifecycle_stage,deal_value,currency_code,created_at,updated_at").eq("id", id).is("archived_at", null).maybeSingle(),
     supabase.from("client_notes").select("id,body,created_at").eq("client_id", id).order("created_at", { ascending: false }),
     supabase.from("client_contacts").select("id,full_name,job_title,email,phone,whatsapp_phone").eq("client_id", id).order("created_at", { ascending: true }),
-    supabase.from("activity_logs").select("id,actor_id,action,details,created_at").eq("entity_type", "client").eq("entity_id", id).order("created_at", { ascending: false }).limit(30)
+    supabase.from("activity_logs").select("id,actor_id,action,details,created_at").eq("entity_type", "client").eq("entity_id", id).order("created_at", { ascending: false }).limit(30),
+    supabase.from("communication_logs").select("id,channel,direction,subject,message,sent_at,created_at").eq("client_id", id).order("created_at", { ascending: false }).limit(50)
   ]);
   if (error || !client) notFound();
 
@@ -33,6 +34,7 @@ export default async function ClientProfilePage({ params }: { params: Promise<{ 
           <ClientDetailForm client={client}/>
           <ClientContacts clientId={id} contacts={contacts ?? []}/>
           <ClientNotes clientId={id} notes={notes ?? []}/>
+          <ClientCommunications clientId={id} entries={communications ?? []}/>
           <ClientActivity activity={activity ?? []}/>
         </div>
       </div>
