@@ -1,0 +1,92 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { addClientNoteAction, updateClientAction } from "./actions";
+
+type Client = {
+  id: string; display_name: string; company_name: string | null; email: string | null;
+  phone: string | null; website_url: string | null; lifecycle_stage: string;
+  deal_value: number | null; currency_code: string;
+};
+
+export function ClientDetailForm({ client }: { client: Client }) {
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  function save(formData: FormData) {
+    setError("");
+    startTransition(async () => {
+      const result = await updateClientAction(client.id, formData);
+      if (result?.error) setError(result.error);
+      else setEditing(false);
+    });
+  }
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div><h2 className="text-base font-bold">Client information</h2><p className="mt-1 text-xs text-slate-500">Shared details visible to both partners.</p></div>
+        <button onClick={() => {setEditing(!editing);setError("");}} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">{editing ? "Cancel" : "Edit details"}</button>
+      </div>
+      {error && <p className="mb-4 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{error}</p>}
+      {editing ? (
+        <form action={save} className="grid gap-4 md:grid-cols-2">
+          <Field label="Client / business name" name="display_name" defaultValue={client.display_name} required />
+          <Field label="Company" name="company_name" defaultValue={client.company_name ?? ""} />
+          <Field label="Email" name="email" type="email" defaultValue={client.email ?? ""} />
+          <Field label="Phone" name="phone" defaultValue={client.phone ?? ""} />
+          <Field label="Website URL" name="website_url" defaultValue={client.website_url ?? ""} />
+          <label className="flex flex-col gap-2 text-xs font-semibold text-slate-600">Stage<select name="lifecycle_stage" defaultValue={client.lifecycle_stage} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"><option value="lead">Lead</option><option value="prospect">Prospect</option><option value="client">Client</option><option value="inactive">Inactive</option></select></label>
+          <Field label="Deal value (EGP)" name="deal_value" type="number" defaultValue={client.deal_value == null ? "" : String(client.deal_value)} />
+          <div className="flex items-end gap-2 md:col-span-2"><button disabled={pending} className="rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60">{pending ? "Saving…" : "Save changes"}</button></div>
+        </form>
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2">
+          <Info label="Company" value={client.company_name} />
+          <Info label="Email" value={client.email} />
+          <Info label="Phone" value={client.phone} />
+          <Info label="Website" value={client.website_url} />
+          <Info label="Stage" value={client.lifecycle_stage} />
+          <Info label="Deal value" value={client.deal_value == null ? null : new Intl.NumberFormat("en", {style:"currency",currency:client.currency_code,maximumFractionDigits:0}).format(client.deal_value)} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function ClientNotes({ clientId, notes }: { clientId: string; notes: {id:string;body:string;created_at:string}[] }) {
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+  function submit(formData: FormData) {
+    setError("");
+    startTransition(async () => {
+      const result = await addClientNoteAction(clientId, formData);
+      if (result?.error) setError(result.error);
+      else {
+        const form = document.getElementById("client-note-form") as HTMLFormElement | null;
+        form?.reset();
+      }
+    });
+  }
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 className="text-base font-bold">Internal notes</h2><p className="mt-1 text-xs text-slate-500">Private workspace notes, shared only with your partner.</p>
+      <form id="client-note-form" action={submit} className="mt-5">
+        <textarea name="body" required maxLength={5000} rows={3} placeholder="Add context, meeting notes, client preferences…" className="w-full resize-y rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-indigo-400" />
+        {error && <p className="mt-2 text-xs text-rose-600">{error}</p>}
+        <button disabled={pending} className="mt-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60">{pending ? "Saving…" : "Add note"}</button>
+      </form>
+      <div className="mt-6 space-y-4">
+        {notes.length === 0 ? <p className="rounded-lg bg-slate-50 p-4 text-xs text-slate-500">No notes yet. Add the first note above.</p> : notes.map(note => <article key={note.id} className="border-l-2 border-indigo-200 pl-4"><p className="whitespace-pre-wrap text-sm leading-6 text-slate-700">{note.body}</p><time className="mt-2 block text-[11px] text-slate-400">{new Date(note.created_at).toLocaleString()}</time></article>)}
+      </div>
+    </section>
+  );
+}
+
+function Field({label,name,defaultValue,type="text",required=false}:{label:string;name:string;defaultValue:string;type?:string;required?:boolean}) {
+  return <label className="flex flex-col gap-2 text-xs font-semibold text-slate-600">{label}<input name={name} type={type} defaultValue={defaultValue} required={required} className="h-10 rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-indigo-400" /></label>;
+}
+function Info({label,value}:{label:string;value:string|null|undefined}) {
+  return <div><div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</div><div className="mt-1 break-words text-sm text-slate-700">{value || "Not provided"}</div></div>;
+}
