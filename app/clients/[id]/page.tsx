@@ -15,7 +15,8 @@ export default async function ClientProfilePage({ params }: { params: Promise<{ 
 
   const [{ data: client, error }, { data: notes }, { data: contacts }] = await Promise.all([
     supabase.from("clients").select("id,display_name,company_name,email,phone,website_url,lifecycle_stage,deal_value,currency_code,created_at,updated_at").eq("id", id).is("archived_at", null).maybeSingle(),
-    supabase.from("client_notes").select("id,body,created_at").eq("client_id", id).order("created_at", { ascending: false }),\n    supabase.from("client_contacts").select("id,full_name,job_title,email,phone,whatsapp_phone").eq("client_id", id).order("created_at", { ascending: true })
+    supabase.from("client_notes").select("id,body,created_at").eq("client_id", id).order("created_at", { ascending: false }),
+    supabase.from("client_contacts").select("id,full_name,job_title,email,phone,whatsapp_phone").eq("client_id", id).order("created_at", { ascending: true })
   ]);
   if (error || !client) notFound();
 
