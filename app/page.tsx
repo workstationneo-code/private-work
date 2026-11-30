@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Activity, ArrowDownRight, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays,
   Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Command, CreditCard,
@@ -35,6 +36,7 @@ const clients = [
 ];
 
 export default function Dashboard() {
+  const router = useRouter();
   const [active, setActive] = useState("Overview");
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState("");
@@ -59,7 +61,7 @@ export default function Dashboard() {
             {!collapsed && <div className="nav-label">{group.label}</div>}
             {group.items.map(item => {
               const Icon = item.icon;
-              return <button key={item.name} title={collapsed ? item.name : undefined} className={active === item.name ? "nav-item active" : "nav-item"} onClick={() => setActive(item.name)}>
+              return <button key={item.name} title={collapsed ? item.name : undefined} className={active === item.name ? "nav-item active" : "nav-item"} onClick={() => item.name === "Clients" ? router.push("/clients") : setActive(item.name)}>
                 <Icon size={18}/>{!collapsed && <><span>{item.name}</span>{item.count && <em>{item.count}</em>}</>}
               </button>;
             })}
@@ -89,7 +91,7 @@ export default function Dashboard() {
         <div className="page-content">
           <div className="welcome-row">
             <div><div className="eyebrow"><span className="live-dot"/> MONDAY, NOVEMBER 30, 2026</div><h1>Good morning, Omar <span>✦</span></h1><p>Here’s what’s happening with your business today.</p></div>
-            <button className="primary-button" onClick={() => setShowNew(true)}><Plus size={17}/> New client</button>
+            <button className="primary-button" onClick={() => router.push("/clients")}><Plus size={17}/> New client</button>
           </div>
 
           <div className="stats-grid">
@@ -117,7 +119,7 @@ export default function Dashboard() {
           </div>
 
           <section className="panel clients-panel">
-            <div className="panel-heading clients-heading"><div><h2>Recent clients</h2><p>Stay up to date with your latest relationships</p></div><div className="table-actions"><button className="select-button"><Filter size={14}/> Filter</button><button className="outline-button" onClick={() => setActive("Clients")}>View all clients <ArrowUpRight size={14}/></button></div></div>
+            <div className="panel-heading clients-heading"><div><h2>Recent clients</h2><p>Stay up to date with your latest relationships</p></div><div className="table-actions"><button className="select-button"><Filter size={14}/> Filter</button><button className="outline-button" onClick={() => router.push("/clients")}>View all clients <ArrowUpRight size={14}/></button></div></div>
             <div className="table-wrap"><table><thead><tr><th>CLIENT</th><th>SERVICE</th><th>STATUS</th><th>DEAL VALUE</th><th/></tr></thead><tbody>
               {filtered.map(c => <tr key={c.name}><td><div className="client-cell"><div className={"client-initials "+c.color}>{c.initials}</div><div><b>{c.name}</b><small>{c.company}</small></div></div></td><td>{c.service}</td><td><span className={"status "+c.status.toLowerCase().replaceAll(" ","-")}>{c.status}</span></td><td className="deal-value">{c.value}</td><td><button className="row-more"><MoreHorizontal size={18}/></button></td></tr>)}
               {filtered.length === 0 && <tr><td colSpan={5} className="empty-row">No clients match your search.</td></tr>}
