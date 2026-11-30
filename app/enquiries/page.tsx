@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient as createSupabaseClient } from "@/lib/supabase/server";
-import { MessageCircle, ArrowLeft, Building2, Mail, Phone, ExternalLink, Inbox } from "lucide-react";
+import { MessageCircle, ArrowLeft, Building2, Mail, Phone, ExternalLink, Inbox, AlertTriangle } from "lucide-react";
 import { convertEnquiryAction, updateEnquiryStatusAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -11,10 +11,12 @@ type Enquiry = {
   company_name:string|null; message:string|null; source_payload:Record<string, unknown>; status:string; received_at:string; converted_client_id:string|null;
 };
 
-export default async function EnquiriesPage({searchParams}:{searchParams:Promise<{status?:string}>}) {
+export default async function EnquiriesPage({searchParams}:{searchParams:Promise<{status?:string; error?:string}>}) {
   const filters=await searchParams;
   const allowed=["new","reviewing","qualified","converted","invalid","archived"];
   const status=allowed.includes(filters.status ?? "") ? filters.status! : "";
+  const errorMessages: Record<string,string> = { duplicate:"A matching client already exists. Review the Clients directory before converting this enquiry.", "duplicate_check":"We could not check for duplicate clients. Please retry.", "name_required":"Add a contact or company name before converting this enquiry.", "convert":"Conversion did not complete. Refresh the inbox and check whether the enquiry was already converted." };
+  const errorMessage = filters.error ? errorMessages[filters.error] : null;
   const supabase=await createSupabaseClient();
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) redirect("/login");
@@ -26,7 +28,7 @@ export default async function EnquiriesPage({searchParams}:{searchParams:Promise
   ]);
   const enquiries=(data ?? []) as Enquiry[];
   const knownEmails=new Set((clientContacts ?? []).map(c=>String(c.email ?? "").toLowerCase()).filter(Boolean));
-  const knownPhones=new Set((clientContacts ?? []).map(c=>String(c.phone ?? "").replace(/[^+\\d]/g,"")).filter(Boolean));
+  const knownPhones=new Set((clientContacts ?? []).map(c=>String(c.phone ?? "").replace(/[^+\d]/g,"")).filter(Boolean));
   const counts=Object.fromEntries(allowed.map(s=>[s,enquiries.filter(e=>e.status===s).length]));
   return (
     <main className="min-h-screen bg-[#f6f7fb] px-5 py-8 text-[#202638] md:px-10">
@@ -36,6 +38,7 @@ export default async function EnquiriesPage({searchParams}:{searchParams:Promise
           <div><div className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-slate-400">Workspace / Incoming leads</div><h1 className="text-3xl font-bold tracking-tight">Enquiry inbox</h1><p className="mt-2 text-sm text-slate-500">Review enquiries from connected websites before adding them to your client directory.</p></div>
           <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500"><Inbox className="mr-2 inline" size={16}/>{enquiries.length} enquiries shown</div>
         </div>
+        {errorMessage && <div role="alert" className="mb-5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><AlertTriangle size={17} className="mt-0.5 shrink-0"/>{errorMessage}</div>}
         <div className="mb-5 flex flex-wrap gap-2">
           <FilterLink href="/enquiries" active={!status}>All</FilterLink>
           {allowed.map(s=><FilterLink key={s} href={"/enquiries?status="+s} active={status===s}>{s.replaceAll("_"," ")}</FilterLink>)}
@@ -45,7 +48,7 @@ export default async function EnquiriesPage({searchParams}:{searchParams:Promise
           enquiries.length===0 ? <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center"><div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-indigo-50 text-indigo-500"><MessageCircle size={22}/></div><h2 className="font-semibold">No enquiries in this view</h2><p className="mt-2 text-sm text-slate-500">Connected website enquiries will appear here for review.</p></div> :
           enquiries.map(e=>{
             const email=String(e.email ?? "").toLowerCase();
-            const phone=String(e.phone ?? "").replace(/[^+\\d]/g,"");
+            const phone=String(e.phone ?? "").replace(/[^+\d]/g,"");
             const duplicate=(!!email && knownEmails.has(email)) || (!!phone && knownPhones.has(phone));
             return <article key={e.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
