@@ -35,11 +35,24 @@ export async function convertEnquiryAction(id: string): Promise<{error?:string}|
   const display_name = (enquiry.contact_name || enquiry.company_name || "").trim();
   if (!display_name) return { error:"Add a contact or company name before converting this enquiry." };
 
+  const email = String(enquiry.email ?? "").trim().toLowerCase();
+  const phone = String(enquiry.phone ?? "").replace(/[^+\\d]/g, "");
+  if (email) {
+    const { data: match, error: matchError } = await supabase.from("clients").select("id").eq("email", email).is("archived_at", null).limit(1).maybeSingle();
+    if (matchError) return { error:"Could not check for duplicate clients. Please retry." };
+    if (match) return { error:"A client with this email already exists. Review the Clients directory before converting." };
+  }
+  if (phone) {
+    const { data: match, error: matchError } = await supabase.from("clients").select("id").eq("phone", phone).is("archived_at", null).limit(1).maybeSingle();
+    if (matchError) return { error:"Could not check for duplicate clients. Please retry." };
+    if (match) return { error:"A client with this phone number already exists. Review the Clients directory before converting." };
+  }
+
   const { data: client, error: insertError } = await supabase.from("clients").insert({
     display_name,
     company_name: enquiry.company_name || null,
-    email: enquiry.email || null,
-    phone: enquiry.phone || null,
+    email: email || null,
+    phone: phone || null,
     source: enquiry.source_name,
     lifecycle_stage:"lead",
     currency_code:"EGP",
