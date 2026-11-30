@@ -12,7 +12,7 @@ async function requireMember() {
 }
 
 export async function updateClientAction(id: string, formData: FormData): Promise<{ error?: string } | void> {
-  const { supabase } = await requireMember();
+  const { supabase, user } = await requireMember();
   const display_name = String(formData.get("display_name") ?? "").trim();
   const company_name = String(formData.get("company_name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -23,18 +23,19 @@ export async function updateClientAction(id: string, formData: FormData): Promis
   const deal_value = rawValue ? Number(rawValue) : null;
 
   if (!display_name || display_name.length > 120) return { error: "Enter a valid client or business name." };
-  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return { error: "Enter a valid email address." };
-  if (website_url && !/^https?:\\/\\//i.test(website_url)) return { error: "Website URL must start with http:// or https://." };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
+  if (website_url && !/^https?:\/\//i.test(website_url)) return { error: "Website URL must start with http:// or https://." };
   if (deal_value !== null && (!Number.isFinite(deal_value) || deal_value < 0)) return { error: "Deal value must be zero or greater." };
-  if (!["lead","prospect","client","inactive"].includes(lifecycle_stage)) return { error: "Choose a valid client stage." };
+  if (!["lead", "prospect", "client", "inactive"].includes(lifecycle_stage)) return { error: "Choose a valid client stage." };
 
   const { error } = await supabase.from("clients").update({
     display_name, company_name: company_name || null, email: email || null,
     phone: phone || null, website_url: website_url || null, lifecycle_stage, deal_value
   }).eq("id", id).is("archived_at", null);
   if (error) return { error: "Could not update this client. Please check the database setup and try again." };
+  await supabase.from("activity_logs").insert({ actor_id: user.id, entity_type: "client", entity_id: id, action: "client.updated", details: { display_name } });
   revalidatePath("/clients");
-  revalidatePath(`/clients/${id}`);
+  revalidatePath(\`/clients/\${id}\`);
 }
 
 export async function addClientNoteAction(id: string, formData: FormData): Promise<{ error?: string } | void> {
@@ -43,13 +44,15 @@ export async function addClientNoteAction(id: string, formData: FormData): Promi
   if (!body || body.length > 5000) return { error: "Write a note of up to 5,000 characters." };
   const { error } = await supabase.from("client_notes").insert({ client_id: id, body, created_by: user.id });
   if (error) return { error: "Could not save the note. Please try again." };
-  revalidatePath(`/clients/${id}`);
+  await supabase.from("activity_logs").insert({ actor_id: user.id, entity_type: "client", entity_id: id, action: "client.note_added" });
+  revalidatePath(\`/clients/\${id}\`);
 }
 
 export async function archiveClientAction(id: string, _formData?: FormData): Promise<{ error?: string } | void> {
-  const { supabase } = await requireMember();
+  const { supabase, user } = await requireMember();
   const { error } = await supabase.from("clients").update({ archived_at: new Date().toISOString(), lifecycle_stage: "archived" }).eq("id", id).is("archived_at", null);
   if (error) return { error: "Could not archive this client. Please try again." };
+  await supabase.from("activity_logs").insert({ actor_id: user.id, entity_type: "client", entity_id: id, action: "client.archived" });
   revalidatePath("/clients");
   redirect("/clients");
 }
