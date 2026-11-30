@@ -61,7 +61,7 @@ export default function Dashboard() {
             {!collapsed && <div className="nav-label">{group.label}</div>}
             {group.items.map(item => {
               const Icon = item.icon;
-              return <button key={item.name} title={collapsed ? item.name : undefined} className={active === item.name ? "nav-item active" : "nav-item"} onClick={() => item.name === "Clients" ? router.push("/clients") : item.name === "Enquiries" ? router.push("/enquiries") : setActive(item.name)}>
+              return <button key={item.name} title={collapsed ? item.name : undefined} className={active === item.name ? "nav-item active" : "nav-item"} onClick={() => item.name === "Clients" ? router.push("/clients") : item.name === "Enquiries" ? router.push("/enquiries") : item.name === "Follow-ups" ? router.push("/follow-ups") : setActive(item.name)}>
                 <Icon size={18}/>{!collapsed && <><span>{item.name}</span>{item.count && <em>{item.count}</em>}</>}
               </button>;
             })}
