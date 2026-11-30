@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { addClientNoteAction, updateClientAction } from "./actions";
+import { addClientContactAction, addClientNoteAction, deleteClientContactAction, updateClientAction } from "./actions";
 
 type Client = {
   id: string; display_name: string; company_name: string | null; email: string | null;
@@ -51,6 +51,45 @@ export function ClientDetailForm({ client }: { client: Client }) {
           <Info label="Deal value" value={client.deal_value == null ? null : new Intl.NumberFormat("en", {style:"currency",currency:client.currency_code,maximumFractionDigits:0}).format(client.deal_value)} />
         </div>
       )}
+    </section>
+  );
+}
+
+
+export function ClientContacts({ clientId, contacts }: { clientId: string; contacts: {id:string;full_name:string;job_title:string|null;email:string|null;phone:string|null;whatsapp_phone:string|null}[] }) {
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+  function submit(formData: FormData) {
+    setError("");
+    startTransition(async () => {
+      const result = await addClientContactAction(clientId, formData);
+      if (result?.error) setError(result.error);
+      else {
+        const form = document.getElementById("client-contact-form") as HTMLFormElement | null;
+        form?.reset();
+      }
+    });
+  }
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div><h2 className="text-base font-bold">Contact people</h2><p className="mt-1 text-xs text-slate-500">Keep the decision-makers and day-to-day contacts for this client together.</p></div>
+      <form id="client-contact-form" action={submit} className="mt-5 grid gap-3 md:grid-cols-2">
+        <Field label="Full name" name="full_name" defaultValue="" required />
+        <Field label="Job title" name="job_title" defaultValue="" />
+        <Field label="Email" name="email" type="email" defaultValue="" />
+        <Field label="Phone" name="phone" defaultValue="" />
+        <Field label="WhatsApp number" name="whatsapp_phone" defaultValue="" />
+        <div className="flex items-end"><button disabled={pending} className="rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60">{pending ? "Adding…" : "Add contact"}</button></div>
+      </form>
+      {error && <p className="mt-3 text-xs text-rose-600">{error}</p>}
+      <div className="mt-6 space-y-3">
+        {contacts.length === 0 ? <p className="rounded-lg bg-slate-50 p-4 text-xs text-slate-500">No additional contacts yet.</p> : contacts.map(contact => (
+          <article key={contact.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-slate-100 p-4">
+            <div><h3 className="text-sm font-semibold text-slate-800">{contact.full_name}</h3>{contact.job_title && <p className="mt-1 text-xs text-slate-500">{contact.job_title}</p>}<div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">{contact.email && <span>{contact.email}</span>}{contact.phone && <span>{contact.phone}</span>}{contact.whatsapp_phone && <span>WhatsApp: {contact.whatsapp_phone}</span>}</div></div>
+            <form action={deleteClientContactAction.bind(null, clientId, contact.id)}><button className="text-xs font-semibold text-rose-500 hover:text-rose-700">Remove</button></form>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }
