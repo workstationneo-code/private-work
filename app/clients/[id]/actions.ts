@@ -75,7 +75,7 @@ export async function addClientContactAction(id: string, formData: FormData): Pr
   revalidatePath("/clients/" + id);
 }
 
-export async function deleteClientContactAction(id: string, contactId: string): Promise<void> {
+export async function deleteClientContactAction(id: string, contactId: string, _formData?: FormData): Promise<void> {
   const { supabase, user } = await requireMember();
   const { error } = await supabase.from("client_contacts").delete().eq("id", contactId).eq("client_id", id);
   if (error) throw new Error("Could not remove this contact.");
