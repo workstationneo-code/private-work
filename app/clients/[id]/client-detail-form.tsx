@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { addClientContactAction, addClientNoteAction, deleteClientContactAction, updateClientAction } from "./actions";
+import { addClientContactAction, addClientNoteAction, addCommunicationLogAction, deleteClientContactAction, updateClientAction } from "./actions";
 
 type Client = {
   id: string; display_name: string; company_name: string | null; email: string | null;
@@ -153,6 +153,43 @@ export function ClientActivity({ activity }: { activity: {id:string;actor_id:str
               {typeof item.details?.full_name === "string" && <p className="mt-1 text-xs text-slate-500">Contact: {item.details.full_name}</p>}
               <time className="mt-1 block text-[11px] text-slate-400">{new Date(item.created_at).toLocaleString()}</time>
             </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+
+export function ClientCommunications({ clientId, entries }: { clientId:string; entries:{id:string;channel:string;direction:string;subject:string|null;message:string|null;sent_at:string|null;created_at:string}[] }) {
+  const [error,setError]=useState("");
+  const [pending,startTransition]=useTransition();
+  function submit(formData:FormData) {
+    setError("");
+    startTransition(async()=>{
+      const result=await addCommunicationLogAction(clientId,formData);
+      if(result?.error) setError(result.error);
+      else { const form=document.getElementById("client-communication-form") as HTMLFormElement|null; form?.reset(); }
+    });
+  }
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 className="text-base font-bold">Communication history</h2>
+      <p className="mt-1 text-xs text-slate-500">Record WhatsApp messages, emails, calls and meetings. Sending remains manual.</p>
+      <form id="client-communication-form" action={submit} className="mt-5 grid gap-3 md:grid-cols-2">
+        <label className="flex flex-col gap-2 text-xs font-semibold text-slate-600">Channel<select name="channel" className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="phone">Phone call</option><option value="meeting">Meeting</option><option value="other">Other</option></select></label>
+        <label className="flex flex-col gap-2 text-xs font-semibold text-slate-600">Direction<select name="direction" className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"><option value="outbound">Outgoing</option><option value="inbound">Incoming</option><option value="internal">Internal</option></select></label>
+        <div className="md:col-span-2"><Field label="Subject (optional)" name="subject" defaultValue=""/></div>
+        <label className="flex flex-col gap-2 text-xs font-semibold text-slate-600 md:col-span-2">Message / call summary<textarea name="message" required maxLength={10000} rows={3} placeholder="What was discussed or sent?" className="w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"/></label>
+        {error && <p className="text-xs text-rose-600 md:col-span-2">{error}</p>}
+        <div><button disabled={pending} className="rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60">{pending?"Saving…":"Log communication"}</button></div>
+      </form>
+      <div className="mt-6 space-y-3">
+        {entries.length===0 ? <p className="rounded-lg bg-slate-50 p-4 text-xs text-slate-500">No communications recorded yet.</p> : entries.map(entry=>(
+          <article key={entry.id} className="rounded-xl border border-slate-100 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold capitalize text-slate-700">{entry.channel} · {entry.direction}</p><time className="text-[11px] text-slate-400">{new Date(entry.sent_at ?? entry.created_at).toLocaleString()}</time></div>
+            {entry.subject && <p className="mt-2 text-sm font-semibold text-slate-700">{entry.subject}</p>}
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{entry.message}</p>
           </article>
         ))}
       </div>
