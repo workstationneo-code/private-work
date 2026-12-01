@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  Activity, Bell, BriefcaseBusiness, CalendarClock, ChevronRight, CircleHelp,
+  Activity, Bell, CalendarClock, ChevronRight,
   FileText, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Settings2,
   Users, Wallet, X
 } from "lucide-react";
