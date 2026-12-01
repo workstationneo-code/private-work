@@ -165,7 +165,7 @@ export function ClientCommunications({ clientId, clientPhone, entries }: { clien
   const [error,setError]=useState("");
   const [message,setMessage]=useState("");
   const [pending,startTransition]=useTransition();
-  const digits=(clientPhone??"").replace(/[^\\d]/g,"");
+  const digits=(clientPhone??"").replace(/[^0-9]/g,"");
   const whatsappUrl=digits && message.trim() ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : "";
   function submit(formData:FormData) {
     setError("");
