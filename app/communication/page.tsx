@@ -22,9 +22,10 @@ export default async function CommunicationPage({ searchParams }: { searchParams
 
   const [{ data: clients, error: clientsError }, { data: logs, error: logsError }, { data: allClients }] = await Promise.all([
     supabase.from("clients").select("id,display_name,phone").is("archived_at", null).order("display_name"),
-    supabase.from("communication_logs").select("id,client_id,channel,direction,subject,message,sent_at,created_at").order("created_at", { ascending: false }).limit(100)
+    supabase.from("communication_logs").select("id,client_id,channel,direction,subject,message,sent_at,created_at").order("created_at", { ascending: false }).limit(100),
+    supabase.from("clients").select("id,display_name")
   ]);
-  const clientNames = new Map((clients ?? []).map(client => [client.id, client.display_name]));
+  const clientNames = new Map((allClients ?? []).map(client => [client.id, client.display_name]));
   const error = clientsError || logsError;
 
   return <main className="cf-module-page">
