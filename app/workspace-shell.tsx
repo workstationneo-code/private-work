@@ -6,7 +6,7 @@ import { useState } from "react";
 import {
   Activity, Bell, CalendarClock, ChevronRight,
   FileText, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Settings2,
-  Users, Wallet, X
+  Users, Wallet, X, MessagesSquare
 } from "lucide-react";
 
 const groups = [
@@ -15,6 +15,7 @@ const groups = [
     { href: "/clients", label: "Clients", icon: Users },
     { href: "/enquiries", label: "Enquiry inbox", icon: MessageCircle },
     { href: "/follow-ups", label: "Follow-ups", icon: CalendarClock },
+    { href: "/communication", label: "Communication", icon: MessagesSquare },
   ]},
   { label: "Sales & delivery", items: [
     { href: "/pipeline", label: "Sales pipeline", icon: Wallet },
