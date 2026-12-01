@@ -14,10 +14,13 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const [{ data: deals, error }, { data: clients }] = await Promise.all([
+  const [{ data: deals, error }, { data: clients }, { data: workspace }] = await Promise.all([
     supabase.from("sales_deals").select("id,client_id,title,stage,amount,currency_code,probability,expected_close_date,created_at").order("created_at", { ascending: false }).limit(200),
-    supabase.from("clients").select("id,display_name").is("archived_at", null).order("display_name")
+    supabase.from("clients").select("id,display_name").is("archived_at", null).order("display_name"),
+    supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle()
   ]);
+  const regional = (workspace?.settings ?? {}) as { default_currency?: string };
+  const defaultCurrency = regional.default_currency ?? "EGP";
   const clientNames = new Map((clients ?? []).map(c => [c.id, c.display_name]));
   const active = (deals ?? []).filter(d => !["won", "lost"].includes(d.stage));
   const total = active.filter(d => d.currency_code === "EGP").reduce((sum, d) => sum + Number(d.amount || 0), 0);
@@ -34,7 +37,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
         <label>Deal title<input name="title" required maxLength={160} placeholder="Website redesign"/></label>
         <label>Client<select name="client_id" required defaultValue=""><option value="" disabled>Select client</option>{(clients ?? []).map(c => <option key={c.id} value={c.id}>{c.display_name}</option>)}</select></label>
         <label>Deal value<input name="amount" type="number" min="0" step="0.01" defaultValue="0"/></label>
-        <label>Currency<select name="currency_code" defaultValue="EGP">{["EGP","USD","EUR","SAR","AED"].map(c => <option key={c}>{c}</option>)}</select></label>
+        <label>Currency<select name="currency_code" defaultValue={defaultCurrency}>{["EGP","USD","EUR","GBP","SAR","AED","SYP"].map(c => <option key={c}>{c}</option>)}</select></label>
         <label>Expected close<input name="expected_close_date" type="date"/></label>
         <label>Stage<select name="stage" defaultValue="new">{stages.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase()+s.slice(1)}</option>)}</select></label>
         <label>Probability %<input name="probability" type="number" min="0" max="100" defaultValue="10"/></label>
