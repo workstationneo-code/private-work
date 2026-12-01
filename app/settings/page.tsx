@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { saveModuleSettings } from "./actions";
+import { saveModuleSettings, saveRegionalSettings } from "./actions";
 import { ArrowLeft, Settings2, ShieldCheck, Check, AlertCircle } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -31,18 +31,31 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <div className="mx-auto max-w-4xl">
       <Link href="/" className="mb-7 inline-flex items-center gap-2 text-sm text-slate-500"><ArrowLeft size={16}/> Overview</Link>
       <header className="mb-7"><div className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-slate-400">Workspace / Configuration</div><h1 className="text-3xl font-bold tracking-tight">Workspace settings</h1><p className="mt-2 text-sm text-slate-500">Manage optional tools and your workspace defaults.</p></header>
-      {params.saved === "1" && <p className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"><Check size={16}/> Your module settings were saved.</p>}
+      {params.saved && <p className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"><Check size={16}/> {params.saved === "regional" ? "Your language and regional preferences were saved." : "Your module settings were saved."}</p>}
       {(params.error || error) && <p className="mb-5 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><AlertCircle size={16}/> Settings could not be saved. Please refresh and try again.</p>}
       {error ? <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Workspace settings are unavailable until the database connection is fixed.</p> : <>
-        <section className="mb-5 rounded-2xl border border-[#e9e3da] bg-white p-5 shadow-sm">
+        <form action={saveRegionalSettings} className="mb-5 rounded-2xl border border-[#e9e3da] bg-white p-5 shadow-sm">
           <h2 className="mb-4 flex items-center gap-2 font-semibold"><Settings2 size={17}/> Regional preferences</h2>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Setting label="Language" value={settings.locale === "ar" ? "Arabic" : "English"}/>
-            <Setting label="Timezone" value={settings.timezone ?? "Africa/Cairo"}/>
-            <Setting label="Default currency" value={settings.default_currency ?? "EGP"}/>
+            <label className="grid gap-2 text-xs font-medium text-slate-500">Interface language
+              <select name="locale" defaultValue={settings.locale === "ar" ? "ar" : "en"} className="rounded-xl border border-slate-200 bg-[#fbfaf8] px-3 py-3 text-sm text-slate-800">
+                <option value="en">English</option><option value="ar">العربية</option>
+              </select>
+            </label>
+            <label className="grid gap-2 text-xs font-medium text-slate-500">Workspace timezone
+              <select name="timezone" defaultValue={settings.timezone ?? "Africa/Cairo"} className="rounded-xl border border-slate-200 bg-[#fbfaf8] px-3 py-3 text-sm text-slate-800">
+                <option value="Africa/Cairo">Africa / Cairo</option><option value="UTC">UTC</option><option value="Europe/London">Europe / London</option><option value="Asia/Riyadh">Asia / Riyadh</option><option value="Asia/Dubai">Asia / Dubai</option>
+              </select>
+            </label>
+            <label className="grid gap-2 text-xs font-medium text-slate-500">Default currency
+              <select name="default_currency" defaultValue={settings.default_currency ?? "EGP"} className="rounded-xl border border-slate-200 bg-[#fbfaf8] px-3 py-3 text-sm text-slate-800">
+                {["EGP","USD","EUR","GBP","SAR","AED","SYP"].map(currency => <option key={currency} value={currency}>{currency}</option>)}
+              </select>
+            </label>
           </div>
-          <p className="mt-3 text-xs text-slate-400">These are the current workspace defaults. Editable regional preferences will be added with bilingual interface support.</p>
-        </section>
+          <div className="mt-5 flex justify-end"><button type="submit" className="rounded-xl bg-[#a96143] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#914e35]">Save regional preferences</button></div>
+          <p className="mt-3 text-xs text-slate-400">Arabic enables right-to-left document direction and Arabic navigation labels. Individual module content is still being translated.</p>
+        </form>
         <form action={saveModuleSettings} className="rounded-2xl border border-[#e9e3da] bg-white p-5 shadow-sm">
           <div className="mb-1 flex items-center gap-2 font-semibold"><ShieldCheck size={17}/> Module controls</div>
           <p className="mb-5 text-xs text-slate-500">Optional tools start disabled. Both partners share these workspace-wide settings.</p>
