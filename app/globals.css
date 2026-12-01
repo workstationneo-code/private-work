@@ -153,3 +153,17 @@ tbody td,.focus-item{border-color:#eee8de;color:#77756c}
 .dark .search-box,.dark .select-button,.dark .outline-button,.dark .auth-form input{background:#33342d;border-color:#4a4b42;color:#f2eee5}
 .dark .auth-page{background:#22231f}
 .dark .modal{background:#2b2c26;color:#f2eee5}
+
+/* Warm palette for utility classes used by route-level pages */
+[class*="bg-[#f6f7fb]"]{background-color:#f5f1e9!important}
+.bg-white{background-color:#fffdf8!important}
+.bg-slate-50{background-color:#faf7f0!important}
+.bg-slate-900{background-color:#292923!important}
+.bg-indigo-50{background-color:#f4e9df!important}
+.text-indigo-600,.text-indigo-500{color:#98563d!important}
+.text-slate-900,.text-slate-800,.text-slate-700{color:#292923!important}
+.text-slate-600,.text-slate-500{color:#77756c!important}
+.text-slate-400{color:#969184!important}
+.border-slate-200,.border-slate-100{border-color:#e8e1d5!important}
+.hover\\:bg-slate-50:hover{background-color:#faf7f0!important}
+.hover\\:text-slate-800:hover{color:#292923!important}
