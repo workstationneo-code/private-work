@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import {
   Activity, Bell, CalendarClock, ChevronRight, ClipboardList, ReceiptText,
   FileText, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Settings2, Package,
@@ -22,7 +23,11 @@ const groups = [
     { href: "/proposals", label: "Proposals & websites", icon: FileText },
     { href: "/packages", label: "Service pricing", icon: Package },
   ]},
-  { label: "Operations", items: [\n    { href: "/tasks", label: "Tasks", icon: ClipboardList, module: "tasks" },\n    { href: "/finance", label: "Finance & invoices", icon: ReceiptText, module: "finance" },\n  ]},\n  { label: "Team & service", items: [
+  { label: "Operations", items: [
+    { href: "/tasks", label: "Tasks", icon: ClipboardList, module: "tasks" },
+    { href: "/finance", label: "Finance & invoices", icon: ReceiptText, module: "finance" },
+  ]},
+  { label: "Team & service", items: [
     { href: "/partner-chat", label: "Partner chat", icon: MessageCircle },
     { href: "/support", label: "Customer support", icon: LifeBuoy },
     { href: "/activity", label: "Activity log", icon: Activity },
@@ -32,7 +37,27 @@ const groups = [
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);\n  const [modules, setModules] = useState<Record<string, boolean>>({ tasks: false, finance: false });\n  const searchParams = useSearchParams();\n  useEffect(() => {\n    let active = true;\n    const supabase = createClient();\n    supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle().then(({ data }) => {\n      if (active) { const settings = (data?.settings ?? {}) as { modules?: Record<string, boolean> }; setModules(settings.modules ?? {}); }\n    });\n    return () => { active = false; };\n  }, [pathname, searchParams.toString()]);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [modules, setModules] = useState<Record<string, boolean>>({ tasks: false, finance: false });
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    let active = true;
+    const supabase = createClient();
+    supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle().then(({ data }) => {
+      if (active) { const settings = (data?.settings ?? {}) as { modules?: Record<string, boolean> }; setModules(settings.modules ?? {}); }
+    });
+    return () => { active = false; };
+  }, [pathname, searchParams.toString()]);
+  const [modules, setModules] = useState<Record<string, boolean>>({ tasks: false, finance: false });
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    let active = true;
+    const supabase = createClient();
+    supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle().then(({ data }) => {
+      if (active) { const settings = (data?.settings ?? {}) as { modules?: Record<string, boolean> }; setModules(settings.modules ?? {}); }
+    });
+    return () => { active = false; };
+  }, [pathname, searchParams.toString()]);
   const hidden = pathname === "/login" || pathname.startsWith("/setup-required") || pathname.startsWith("/auth/");
   if (hidden) return <>{children}</>;
 
