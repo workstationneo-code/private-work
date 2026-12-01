@@ -58,7 +58,7 @@ export async function recordInvoicePaymentAction(invoiceId: string, formData: Fo
   if (error) redirect("/finance?error=payment");
   const nextPaid = paid + amount;
   const status = nextPaid >= Number(invoice.total) ? "paid" : "partially_paid";
-  await supabase.from("invoices").update({ status }).eq("id", invoiceId);
+  await supabase.from("invoices").update({ status, updated_at: new Date().toISOString() }).eq("id", invoiceId);
   await supabase.from("activity_logs").insert({
     actor_id: user.id, entity_type: "invoice", entity_id: invoiceId,
     action: "invoice.payment_recorded", details: { amount, method, status }
