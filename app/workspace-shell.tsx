@@ -10,7 +10,9 @@ import {
   Users, Wallet, X, MessagesSquare
 } from "lucide-react";
 
-type NavigationItem = { href: string; label: string; icon: typeof LayoutDashboard; module?: string };\n\nconst groups: { label: string; items: NavigationItem[] }[] = [
+type NavigationItem = { href: string; label: string; icon: typeof LayoutDashboard; module?: string };
+
+const groups: { label: string; items: NavigationItem[] }[] = [
   { label: "Overview", items: [{ href: "/", label: "Dashboard", icon: LayoutDashboard }] },
   { label: "Relationships", items: [
     { href: "/clients", label: "Clients", icon: Users },
