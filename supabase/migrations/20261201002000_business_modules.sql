@@ -124,12 +124,4 @@ end $$;
 grant select, insert, update, delete on public.workspace_settings, public.service_packages,
   public.sales_deals, public.tasks, public.support_tickets, public.invoices,
   public.invoice_payments to authenticated;
-
-do $$
-declare t text;
-begin
-  foreach t in array array['service_packages','sales_deals','tasks','support_tickets','invoices'] loop
-    execute format('drop trigger if exists set_updated_at on public.%I', t);
-    execute format('create trigger set_updated_at before update on public.%I for each row execute function public.set_updated_at()', t);
-  end loop;
-end $$;
+ 
