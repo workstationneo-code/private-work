@@ -2,8 +2,20 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Clientflow — Business CRM",
-  description: "Private client and business management workspace."
+  applicationName: "Clientflow",
+  title: {
+    default: "Clientflow — Business CRM",
+    template: "%s | Clientflow"
+  },
+  description: "A private, shared workspace for client relationships, proposals, sales and customer support.",
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: {
+      index: false,
+      follow: false
+    }
+  }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
