@@ -1,4 +1,4 @@
-create extension if not exists pg_net with schema extensions;
+create extension if not exists pg_net;
 
 create table if not exists public.notification_preferences (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -38,28 +38,27 @@ create or replace function public.dispatch_clientflow_notification()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, auth, vault, net
+set search_path = public, auth, vault
 as $$
 declare
   app_url text;
   webhook_secret text;
   recipient_payload jsonb;
 begin
-  select
-    jsonb_build_object(
-      'id', u.id,
-      'email', u.email,
-      'whatsapp_phone', p.whatsapp_phone,
-      'push_enabled', coalesce(p.push_enabled, true),
-      'email_enabled', coalesce(p.email_enabled, true),
-      'whatsapp_enabled', coalesce(p.whatsapp_enabled, true),
-      'subscriptions', coalesce((
-        select jsonb_agg(jsonb_build_object(
-          'endpoint', s.endpoint,
-          'keys', jsonb_build_object('p256dh', s.p256dh, 'auth', s.auth)
-        )) from public.push_subscriptions s where s.user_id = u.id
-      ), '[]'::jsonb)
-    )
+  select jsonb_build_object(
+    'id', u.id,
+    'email', u.email,
+    'whatsapp_phone', p.whatsapp_phone,
+    'push_enabled', coalesce(p.push_enabled, true),
+    'email_enabled', coalesce(p.email_enabled, true),
+    'whatsapp_enabled', coalesce(p.whatsapp_enabled, true),
+    'subscriptions', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'endpoint', s.endpoint,
+        'keys', jsonb_build_object('p256dh', s.p256dh, 'auth', s.auth)
+      )) from public.push_subscriptions s where s.user_id = u.id
+    ), '[]'::jsonb)
+  )
   into recipient_payload
   from auth.users u
   left join public.notification_preferences p on p.user_id = u.id
@@ -109,12 +108,14 @@ declare
   notification_body text;
   notification_href text;
   notification_category text;
+  excluded_recipient_id uuid;
 begin
   if tg_table_name = 'partner_messages' then
     notification_title := 'New message from your partner';
     notification_body := left(coalesce(new.body, 'Shared a file'), 180);
     notification_href := '/partner-chat';
     notification_category := 'partner_chat';
+    excluded_recipient_id := new.sender_id;
   elsif tg_table_name = 'tasks' then
     notification_title := 'New task added';
     notification_body := new.title;
@@ -137,7 +138,7 @@ begin
   for recipient in
     select id from auth.users
     where lower(email) in ('beshoy1959@gmail.com', 'omarsubzero09@gmail.com')
-      and (tg_table_name <> 'partner_messages' or id <> new.sender_id)
+      and id is distinct from excluded_recipient_id
   loop
     insert into public.notifications(recipient_id, category, title, body, href)
     values (recipient.id, notification_category, notification_title, notification_body, notification_href);
