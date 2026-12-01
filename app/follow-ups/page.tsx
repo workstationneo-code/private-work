@@ -18,14 +18,14 @@ export default async function FollowUpsPage({ searchParams }: { searchParams: Pr
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const [{ data, error }, { data: clients }, { data: enquiries }] = await Promise.all([
-    (() => { let q = supabase.from("follow_ups").select("id,title,description,due_at,status,priority,client_id,enquiry_id,created_at").order("due_at", { ascending: true }); if (status) q = q.eq("status", status); return q.limit(200); })(),
+    supabase.from("follow_ups").select("id,title,description,due_at,status,priority,client_id,enquiry_id,created_at").order("due_at", { ascending: true }).limit(200),
     supabase.from("clients").select("id,display_name").is("archived_at", null).order("display_name"),
     supabase.from("enquiries").select("id,contact_name,company_name").not("status", "in", '("converted","invalid","archived")').order("received_at", { ascending: false }).limit(100)
   ]);
   const items = (data ?? []) as FollowUp[];
   const clientNames = new Map((clients ?? []).map(c => [c.id, c.display_name]));
   const enquiryNames = new Map((enquiries ?? []).map(e => [e.id, e.contact_name || e.company_name || "Enquiry"]));
-  const pending = items.filter(item => item.status === "pending").length;
+  const visibleItems = status ? items.filter(item => item.status === status) : items;\n  const pending = items.filter(item => item.status === "pending").length;
   const overdue = items.filter(item => item.status === "pending" && new Date(item.due_at).getTime() < Date.now()).length;
   const tabs = ["", "pending", "completed", "snoozed", "cancelled"];
 
@@ -50,8 +50,8 @@ export default async function FollowUpsPage({ searchParams }: { searchParams: Pr
     </section>
     <nav className="cf-followup-tabs" aria-label="Filter follow-ups">{tabs.map(tab => <Link key={tab || "all"} href={tab ? "/follow-ups?status=" + tab : "/follow-ups"} className={status === tab ? "active" : ""}>{tab || "All"}</Link>)}</nav>
     {error ? <div className="cf-module-empty"><AlertCircle size={24}/><b>Could not load follow-ups</b><span>Check the workspace database connection and try again.</span></div> :
-      !items.length ? <div className="cf-module-empty"><CalendarClock size={25}/><b>Nothing scheduled here</b><span>Create a follow-up above to plan your next client touchpoint.</span></div> :
-      <section className="cf-followup-list">{items.map(item => {
+      !visibleItems.length ? <div className="cf-module-empty"><CalendarClock size={25}/><b>Nothing scheduled here</b><span>Create a follow-up above to plan your next client touchpoint.</span></div> :
+      <section className="cf-followup-list">{visibleItems.map(item => {
         const isOverdue = item.status === "pending" && new Date(item.due_at).getTime() < Date.now();
         const related = item.client_id ? clientNames.get(item.client_id) : item.enquiry_id ? enquiryNames.get(item.enquiry_id) : "Unlinked record";
         return <article key={item.id} className="cf-followup-card">
