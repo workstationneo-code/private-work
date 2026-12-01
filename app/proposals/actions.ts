@@ -27,3 +27,42 @@ export async function updateProposalStatusAction(id:string,formData:FormData){
  await supabase.from("activity_logs").insert({actor_id:user.id,entity_type:"proposal",entity_id:id,action:"proposal.status_changed",details:{status}});
  revalidatePath("/proposals"); revalidatePath("/clients/"+proposal.client_id); revalidatePath("/");
 }
+
+export async function updateProposalDetailsAction(id: string, formData: FormData) {
+ const supabase=await createClient();
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user) redirect("/login");
+ const title=String(formData.get("title")??"").trim().slice(0,180);
+ const proposal_url=String(formData.get("proposal_url")??"").trim();
+ const github_url=String(formData.get("github_url")??"").trim();
+ const preview_url=String(formData.get("preview_url")??"").trim();
+ const final_url=String(formData.get("final_url")??"").trim();
+ const rawAmount=String(formData.get("quoted_amount")??"").trim();
+ const quoted_amount=rawAmount?Number(rawAmount):null;
+ const currency=String(formData.get("currency")??"EGP");
+ const expires_at=String(formData.get("expires_at")??"")||null;
+ const allowedCurrencies=["EGP","USD","EUR","SAR","AED"];
+ if(!title||!allowedCurrencies.includes(currency)||
+    [proposal_url,github_url,preview_url,final_url].some(v=>v&&!/^https?:\\/\\//i.test(v))||
+    (quoted_amount!==null&&(!Number.isFinite(quoted_amount)||quoted_amount<0))) redirect("/proposals?error=invalid");
+ const {data:current,error:readError}=await supabase.from("proposals").select("client_id").eq("id",id).maybeSingle();
+ if(readError||!current) redirect("/proposals?error=update");
+ const snapshot={title,proposal_url:proposal_url||null,github_url:github_url||null,preview_url:preview_url||null,final_url:final_url||null,quoted_amount,currency,expires_at};
+ const {error}=await supabase.from("proposals").update({
+   title,proposal_url:proposal_url||null,github_url:github_url||null,preview_url:preview_url||null,
+   final_url:final_url||null,quoted_amount,currency,expires_at,quote_snapshot:snapshot
+ }).eq("id",id);
+ if(error) redirect("/proposals?error=update");
+ const {data:latest}=await supabase.from("proposal_versions").select("version_number").eq("proposal_id",id).order("version_number",{ascending:false}).limit(1).maybeSingle();
+ await supabase.from("proposal_versions").insert({
+   proposal_id:id,version_number:Number(latest?.version_number??0)+1,content:snapshot,
+   quoted_amount,currency,created_by:user.id
+ });
+ await supabase.from("activity_logs").insert({
+   actor_id:user.id,entity_type:"proposal",entity_id:id,action:"proposal.version_created",
+   details:{title,version:Number(latest?.version_number??0)+1}
+ });
+ revalidatePath("/proposals");
+ revalidatePath("/clients/"+current.client_id);
+ redirect("/proposals?saved=1");
+}
