@@ -312,3 +312,35 @@ body{background:var(--cf-bg);color:var(--cf-ink)}
 .cf-dash-footer span{padding:0 4px;color:#c7bfb2}
 @media(max-width:1050px){.cf-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-lists{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-lists .cf-data-panel:last-child{grid-column:1/-1}}
 @media(max-width:700px){.cf-dashboard{min-height:calc(100dvh - 58px);padding:25px 15px 22px}.cf-dash-heading{align-items:flex-start;flex-direction:column;gap:17px;margin-bottom:22px}.cf-dash-heading h1{font-size:28px}.cf-dash-actions{width:100%}.cf-dash-actions a{flex:1}.cf-metrics{gap:9px}.cf-metric{padding:14px}.cf-metric strong{font-size:25px}.cf-metric-top{font-size:10px}.cf-metric-top i{width:30px;height:30px}.cf-dash-main,.cf-lists{grid-template-columns:1fr;gap:10px}.cf-lists .cf-data-panel:last-child{grid-column:auto}.cf-panel{padding:17px}.cf-pipeline-value{margin:22px 0}.cf-panel-foot{align-items:flex-start;flex-direction:column}.cf-data-panel{padding:16px 15px 7px}}
+
+
+/* Client records — directory and profile */
+.cf-client-page{min-height:calc(100vh - 64px);padding:34px clamp(16px,3vw,42px);background:#f7f5f0!important;color:#292820!important}
+.cf-client-wrap{max-width:1120px;margin:0 auto}
+.cf-client-back{display:inline-flex;align-items:center;gap:8px;margin-bottom:25px;color:#898579;font-size:12px;text-decoration:none}
+.cf-client-back:hover{color:#a96143}
+.cf-client-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}
+.cf-client-identity{display:flex;align-items:flex-start;gap:14px}
+.cf-client-mark,.cf-client-error-icon{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:13px;background:#f5e9e2;color:#a96143}
+.cf-client-identity h1,.cf-client-error h1{margin:5px 0 4px;color:#292820;font:750 clamp(23px,3vw,30px) Manrope,sans-serif;letter-spacing:-1px}
+.cf-client-company{margin:0;color:#827e73;font-size:13px}
+.cf-client-date{display:flex;align-items:center;gap:6px;margin-top:9px;color:#a09a8e;font-size:10px}
+.cf-client-archive{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid #eadbd5;border-radius:9px;background:#fffefa;color:#a45f49;font-size:11px;font-weight:700}
+.cf-client-archive:hover{background:#fbf2ee}
+.cf-client-sections{display:grid;gap:13px}
+.cf-client-sections>section{border-color:#eae5db!important;border-radius:14px!important;background:#fffefa!important;box-shadow:none!important}
+.cf-client-sections h2{color:#38362f}
+.cf-client-sections input,.cf-client-sections select,.cf-client-sections textarea{border-color:#e8e2d8!important;border-radius:9px!important;background:#fffefa!important;color:#38362f!important}
+.cf-client-sections input:focus,.cf-client-sections select:focus,.cf-client-sections textarea:focus{border-color:#c58d75!important;outline:none}
+.cf-client-sections button[class*="bg-indigo-600"],.cf-client-sections button[class*="bg-slate-900"]{background:#a96143!important}
+.cf-client-sections button[class*="bg-indigo-600"]:hover,.cf-client-sections button[class*="bg-slate-900"]:hover{background:#914e35!important}
+.cf-client-sections [class*="bg-slate-50"]{background:#f7f4ed!important}
+.cf-client-sections [class*="border-slate-200"],.cf-client-sections [class*="border-slate-100"]{border-color:#eee9e0!important}
+.cf-client-sections [class*="text-slate-400"],.cf-client-sections [class*="text-slate-500"]{color:#898579!important}
+.cf-client-sections [class*="text-slate-700"],.cf-client-sections [class*="text-slate-800"]{color:#4b483f!important}
+.cf-client-error{max-width:560px;margin:55px auto;padding:34px;border:1px solid #eae5db;border-radius:16px;background:#fffefa;text-align:left}
+.cf-client-error .cf-eyebrow{margin-top:20px}
+.cf-client-error>p:not(.cf-eyebrow){max-width:450px;color:#827e73;font-size:13px;line-height:1.7}
+.cf-client-primary{display:inline-flex;align-items:center;min-height:40px;margin-top:12px;padding:0 14px;border-radius:9px;background:#a96143;color:white;font-size:12px;font-weight:700;text-decoration:none}
+.cf-client-primary:hover{background:#914e35}
+@media(max-width:650px){.cf-client-page{padding:23px 14px}.cf-client-header{flex-direction:column}.cf-client-header>form{align-self:flex-start}.cf-client-sections>section{padding:17px!important}.cf-client-error{margin:30px auto;padding:23px}}
