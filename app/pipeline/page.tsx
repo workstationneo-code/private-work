@@ -12,9 +12,10 @@ export default async function PipelinePage({searchParams}:{searchParams:Promise<
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) redirect("/login");
   const [{data:deals,error},{data:clients}] = await Promise.all([
-    supabase.from("sales_deals").select("id,title,stage,amount,currency_code,probability,expected_close_date,created_at,clients(display_name)").order("created_at",{ascending:false}).limit(200),
+    supabase.from("sales_deals").select("id,client_id,title,stage,amount,currency_code,probability,expected_close_date,created_at").order("created_at",{ascending:false}).limit(200),
     supabase.from("clients").select("id,display_name").is("archived_at",null).order("display_name")
   ]);
+  const clientNames=new Map((clients??[]).map(c=>[c.id,c.display_name]));
   const total=(deals??[]).filter(d=>d.currency_code==="EGP"&&!["won","lost"].includes(d.stage)).reduce((sum,d)=>sum+Number(d.amount||0),0);
   return <main className="min-h-screen bg-[#f6f7fb] px-5 py-8 text-[#202638] md:px-10"><div className="mx-auto max-w-6xl">
     <Link href="/" className="mb-7 inline-flex items-center gap-2 text-sm text-slate-500"><ArrowLeft size={16}/> Overview</Link>
@@ -28,6 +29,6 @@ export default async function PipelinePage({searchParams}:{searchParams:Promise<
       <label className="text-xs font-semibold text-slate-600">Probability %<input name="probability" type="number" min="0" max="100" defaultValue="10" className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal"/></label>
       <div className="flex items-end"><button className="rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white">Save opportunity</button></div>
     </form></section>
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">{error?<p className="p-6 text-sm text-rose-700">The sales pipeline table is unavailable. Apply the latest database migrations.</p>:!(deals??[]).length?<p className="p-12 text-center text-sm text-slate-400">No opportunities yet. Add the first deal above.</p>:(deals??[]).map(d=><div key={d.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5 last:border-0"><div><h3 className="font-semibold">{d.title}</h3><p className="mt-1 text-xs text-slate-400">{Array.isArray(d.clients)?d.clients[0]?.display_name:d.clients?.display_name || "Client"} · {d.probability}% probability</p></div><div className="flex items-center gap-4"><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs capitalize text-indigo-600">{d.stage}</span><strong className="text-sm">{new Intl.NumberFormat("en-EG",{style:"currency",currency:d.currency_code||"EGP",maximumFractionDigits:0}).format(Number(d.amount))}</strong></div></div>)}</section>
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">{error?<p className="p-6 text-sm text-rose-700">The sales pipeline table is unavailable. Apply the latest database migrations.</p>:!(deals??[]).length?<p className="p-12 text-center text-sm text-slate-400">No opportunities yet. Add the first deal above.</p>:(deals??[]).map(d=><div key={d.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5 last:border-0"><div><h3 className="font-semibold">{d.title}</h3><p className="mt-1 text-xs text-slate-400">{clientNames.get(d.client_id) || "Client"} · {d.probability}% probability</p></div><div className="flex items-center gap-4"><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs capitalize text-indigo-600">{d.stage}</span><strong className="text-sm">{new Intl.NumberFormat("en-EG",{style:"currency",currency:d.currency_code||"EGP",maximumFractionDigits:0}).format(Number(d.amount))}</strong></div></div>)}</section>
   </div></main>;
 }
