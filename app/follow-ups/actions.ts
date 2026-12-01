@@ -12,7 +12,7 @@ function cairoLocalToIso(value: string): string {
   const localAsUtc = Date.UTC(year, month - 1, day, hour, minute);
   const offsetAt = (timestamp: number) => {
     const part = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Cairo", timeZoneName: "longOffset" }).formatToParts(new Date(timestamp)).find(item => item.type === "timeZoneName")?.value ?? "GMT+00:00";
-    const match = part.match(/GMT([+-])(\\d{2}):(\\d{2})/);
+    const match = part.match(/GMT([+-])(\d{2}):(\d{2})/);
     if (!match) return 0;
     const minutes = Number(match[2]) * 60 + Number(match[3]);
     return match[1] === "-" ? -minutes : minutes;
