@@ -72,7 +72,7 @@ export function WorkspaceShell({ children, locale = "en" }: { children: React.Re
       if (active) { const settings = (data?.settings ?? {}) as { modules?: Record<string, boolean> }; setModules(settings.modules ?? {}); }
     });
     return () => { active = false; };
-  }, [pathname]);
+  }, []);
   const hidden = pathname === "/login" || pathname.startsWith("/setup-required") || pathname.startsWith("/auth/");
   if (hidden) return <>{children}</>;
 
