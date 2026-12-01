@@ -4,6 +4,24 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+function cairoLocalToIso(value: string): string {
+  const [datePart, timePart] = value.split("T");
+  const [year, month, day] = (datePart ?? "").split("-").map(Number);
+  const [hour, minute] = (timePart ?? "").split(":").map(Number);
+  if (![year, month, day, hour, minute].every(Number.isFinite)) throw new Error("Invalid date");
+  const localAsUtc = Date.UTC(year, month - 1, day, hour, minute);
+  const offsetAt = (timestamp: number) => {
+    const part = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Cairo", timeZoneName: "longOffset" }).formatToParts(new Date(timestamp)).find(item => item.type === "timeZoneName")?.value ?? "GMT+00:00";
+    const match = part.match(/GMT([+-])(\\d{2}):(\\d{2})/);
+    if (!match) return 0;
+    const minutes = Number(match[2]) * 60 + Number(match[3]);
+    return match[1] === "-" ? -minutes : minutes;
+  };
+  let utc = localAsUtc - offsetAt(localAsUtc) * 60_000;
+  utc = localAsUtc - offsetAt(utc) * 60_000;
+  return new Date(utc).toISOString();
+}
+
 async function requireMember() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -29,7 +47,7 @@ export async function createFollowUpFormAction(formData: FormData): Promise<void
   const { data, error } = await supabase.from("follow_ups").insert({
     title,
     description: description || null,
-    due_at: new Date(dueAt).toISOString(),
+    due_at: cairoLocalToIso(dueAt),
     client_id: clientId || null,
     enquiry_id: enquiryId || null,
     priority,
