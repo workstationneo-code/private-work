@@ -23,7 +23,7 @@ export async function updateProposalStatusAction(id:string,formData:FormData){
  const status=String(formData.get("status")??"");
  if(!["draft","sent","viewed","approved","rejected","expired","won","lost"].includes(status)) redirect("/proposals");
  const {data:proposal}=await supabase.from("proposals").select("client_id").eq("id",id).maybeSingle(); if(!proposal) redirect("/proposals");
- const {error}=await supabase.from("proposals").update({status}).eq("id",id); if(error) redirect("/proposals?error=update");
+ const {error}=await supabase.from("proposals").update({status,updated_at:new Date().toISOString()}).eq("id",id); if(error) redirect("/proposals?error=update");
  await supabase.from("activity_logs").insert({actor_id:user.id,entity_type:"proposal",entity_id:id,action:"proposal.status_changed",details:{status}});
  revalidatePath("/proposals"); revalidatePath("/clients/"+proposal.client_id); revalidatePath("/");
 }
