@@ -16,7 +16,6 @@ export async function saveNotificationPreferences(formData: FormData) {
 
   const { error } = await supabase.from("notification_preferences").upsert({
     user_id: user.id,
-    push_enabled: formData.get("push_enabled") === "on",
     email_enabled: formData.get("email_enabled") === "on",
     whatsapp_enabled: formData.get("whatsapp_enabled") === "on",
     whatsapp_phone: phone || null,
