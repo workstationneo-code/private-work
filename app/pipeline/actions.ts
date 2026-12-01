@@ -44,7 +44,7 @@ export async function updateDealStageAction(id: string, formData: FormData) {
   const { supabase, user } = await member();
   const stage = String(formData.get("stage") ?? "");
   if (!stages.includes(stage)) redirect("/pipeline?error=invalid");
-  const { error } = await supabase.from("sales_deals").update({ stage }).eq("id", id);
+  const { error } = await supabase.from("sales_deals").update({ stage, updated_at: new Date().toISOString() }).eq("id", id);
   if (error) redirect("/pipeline?error=update");
   await supabase.from("activity_logs").insert({
     actor_id: user.id, entity_type: "sales_deal", entity_id: id,
