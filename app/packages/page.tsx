@@ -21,9 +21,14 @@ export default async function PackagesPage({ searchParams }: { searchParams: Pro
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data, error } = await supabase.from("service_packages")
-    .select("id,name,category,description,currency_code,price,cost_price,is_active,created_at")
-    .order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+  const [{ data, error }, { data: workspace }] = await Promise.all([
+    supabase.from("service_packages")
+      .select("id,name,category,description,currency_code,price,cost_price,is_active,created_at")
+      .order("sort_order", { ascending: true }).order("created_at", { ascending: false }),
+    supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle()
+  ]);
+  const regional = (workspace?.settings ?? {}) as { default_currency?: string };
+  const defaultCurrency = regional.default_currency ?? "EGP";
   const packages = (data ?? []) as ServicePackage[];
   const activeCount = packages.filter(item => item.is_active).length;
 
@@ -41,7 +46,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: Pro
         <label>Category<select name="category" defaultValue="website"><option value="website">Website</option><option value="marketing">Marketing</option><option value="care">Care & maintenance</option><option value="custom">Custom offer</option></select></label>
         <label>Selling price<input name="price" type="number" min="0" step="0.01" required defaultValue="0"/></label>
         <label>Internal cost<input name="cost_price" type="number" min="0" step="0.01" placeholder="Optional"/></label>
-        <label>Currency<select name="currency_code" defaultValue="EGP">{["EGP","USD","EUR","SAR","AED"].map(code => <option key={code}>{code}</option>)}</select></label>
+        <label>Currency<select name="currency_code" defaultValue={defaultCurrency}>{["EGP","USD","EUR","GBP","SAR","AED","SYP"].map(code => <option key={code}>{code}</option>)}</select></label>
         <label className="cf-package-description">Description<input name="description" maxLength={2000} placeholder="What's included in this package?"/></label>
         <button className="cf-module-primary" type="submit">Add package</button>
       </form>
@@ -61,7 +66,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: Pro
               <label>Category<select name="category" defaultValue={item.category}><option value="website">Website</option><option value="marketing">Marketing</option><option value="care">Care & maintenance</option><option value="custom">Custom offer</option></select></label>
               <label>Selling price<input name="price" type="number" min="0" step="0.01" required defaultValue={item.price}/></label>
               <label>Internal cost<input name="cost_price" type="number" min="0" step="0.01" defaultValue={item.cost_price ?? ""}/></label>
-              <label>Currency<select name="currency_code" defaultValue={item.currency_code}>{["EGP","USD","EUR","SAR","AED"].map(code => <option key={code}>{code}</option>)}</select></label>
+              <label>Currency<select name="currency_code" defaultValue={item.currency_code}>{["EGP","USD","EUR","GBP","SAR","AED","SYP"].map(code => <option key={code}>{code}</option>)}</select></label>
               <label className="cf-package-description">Description<input name="description" maxLength={2000} defaultValue={item.description ?? ""}/></label>
               <label className="cf-package-toggle"><input type="checkbox" name="is_active" defaultChecked={item.is_active}/> Available for new quotes</label>
               <button className="cf-module-primary" type="submit">Save changes</button>
