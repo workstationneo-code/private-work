@@ -32,7 +32,7 @@ export async function updateSupportTicketAction(id: string, formData: FormData) 
   const status = String(formData.get("status") ?? "");
   if (!["open", "in_progress", "waiting", "resolved", "closed"].includes(status)) redirect("/support");
   const { error } = await supabase.from("support_tickets")
-    .update({ status, resolved_at: status === "resolved" ? new Date().toISOString() : null, assigned_to: user.id })
+    .update({ status, resolved_at: status === "resolved" ? new Date().toISOString() : null, assigned_to: user.id, updated_at: new Date().toISOString() })
     .eq("id", id);
   if (error) redirect("/support?error=update");
   await supabase.from("activity_logs").insert({
