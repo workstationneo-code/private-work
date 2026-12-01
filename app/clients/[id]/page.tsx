@@ -34,7 +34,7 @@ export default async function ClientProfilePage({ params }: { params: Promise<{ 
           <ClientDetailForm client={client}/>
           <ClientContacts clientId={id} contacts={contacts ?? []}/>
           <ClientNotes clientId={id} notes={notes ?? []}/>
-          <ClientCommunications clientId={id} entries={communications ?? []}/>
+          <ClientCommunications clientId={id} clientPhone={client.phone} entries={communications ?? []}/>
           <ClientActivity activity={activity ?? []}/>
         </div>
       </div>
