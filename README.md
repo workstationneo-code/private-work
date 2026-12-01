@@ -26,7 +26,11 @@ Clientflow is the shared client and business-operations workspace for Veltrix. B
 
 AI assistance and automations are intentionally unavailable until a free provider and safe execution rules are configured. No paid AI fallback or automated WhatsApp sending is enabled.
 
-## Localization status\n\nThe workspace interface is currently English. The communication composer includes ready-to-edit English and Arabic templates. Full Arabic page translations and RTL layout are still outstanding.\n\n## Product rules
+## Localization status
+
+The workspace interface is currently English. The communication composer includes ready-to-edit English and Arabic templates. Full Arabic page translations and RTL layout are still outstanding.
+
+## Product rules
 
 - Beshoy and Omar have separate accounts and equal workspace capabilities.
 - Only the two approved partner accounts can access workspace data.
