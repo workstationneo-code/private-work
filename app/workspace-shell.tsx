@@ -48,16 +48,6 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     });
     return () => { active = false; };
   }, [pathname, searchParams.toString()]);
-  const [modules, setModules] = useState<Record<string, boolean>>({ tasks: false, finance: false });
-  const searchParams = useSearchParams();
-  useEffect(() => {
-    let active = true;
-    const supabase = createClient();
-    supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle().then(({ data }) => {
-      if (active) { const settings = (data?.settings ?? {}) as { modules?: Record<string, boolean> }; setModules(settings.modules ?? {}); }
-    });
-    return () => { active = false; };
-  }, [pathname, searchParams.toString()]);
   const hidden = pathname === "/login" || pathname.startsWith("/setup-required") || pathname.startsWith("/auth/");
   if (hidden) return <>{children}</>;
 
