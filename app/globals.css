@@ -665,3 +665,5 @@ body{background:var(--cf-bg);color:var(--cf-ink)}
 
 .cf-invoice-issue{display:flex;justify-content:flex-end;margin-top:12px}
 .cf-invoice-issue button{min-height:32px}
+
+.cf-proposal-locked{margin:0;padding:9px 10px;border:1px solid #dce7d7;border-radius:8px;background:#f1f6ee;color:#587457;font-size:9px;font-weight:750}
