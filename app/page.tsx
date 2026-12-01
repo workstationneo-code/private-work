@@ -112,6 +112,21 @@ export default async function Dashboard() {
             </div>)}
           </DataPanel>
         </section>
+        <section className="cf-launchpad">
+          <div className="cf-launchpad-heading"><div><p className="cf-eyebrow">YOUR BUSINESS, IN ONE PLACE</p><h2>Move Veltrix forward</h2><p>Jump straight into the work that grows and delivers your business.</p></div><Link href="/search">Find anything <ArrowUpRight size={15}/></Link></div>
+          <div className="cf-launchpad-grid">
+            <Link href="/enquiries"><span className="cf-launchpad-icon terracotta"><MessageSquareText size={19}/></span><b>Capture a new lead</b><small>Review enquiries from your proposal websites</small><i>Open inbox <ArrowUpRight size={13}/></i></Link>
+            <Link href="/pipeline"><span className="cf-launchpad-icon sage"><CircleDollarSign size={19}/></span><b>Grow your sales</b><small>Move opportunities toward a signed deal</small><i>View pipeline <ArrowUpRight size={13}/></i></Link>
+            <Link href="/projects"><span className="cf-launchpad-icon sand"><CheckCircle2 size={19}/></span><b>Deliver client work</b><small>Organise projects, progress and deadlines</small><i>Manage projects <ArrowUpRight size={13}/></i></Link>
+            <Link href="/marketing"><span className="cf-launchpad-icon sage"><Users size={19}/></span><b>Understand marketing</b><small>Track campaigns and lead sources</small><i>View campaigns <ArrowUpRight size={13}/></i></Link>
+            <Link href="/portfolio"><span className="cf-launchpad-icon sand"><FileText size={19}/></span><b>Manage your websites</b><small>Keep live links and repositories together</small><i>Open portfolio <ArrowUpRight size={13}/></i></Link>
+            <Link href="/calendar"><span className="cf-launchpad-icon terracotta"><CalendarClock size={19}/></span><b>Plan with Omar</b><small>Keep meetings and shared dates visible</small><i>Open calendar <ArrowUpRight size={13}/></i></Link>
+          </div>
+        </section>
+        <section className="cf-dash-bottom-grid">
+          <div className="cf-panel cf-dash-note"><p className="cf-eyebrow">A SHARED WORKSPACE</p><h2>One team. One source of truth.</h2><p>Clients, proposals, enquiries and delivery records stay together so neither partner has to chase updates across separate tools.</p><Link href="/partner-chat">Talk with your partner <ArrowUpRight size={14}/></Link></div>
+          <div className="cf-panel cf-dash-note"><p className="cf-eyebrow">KEEP YOUR WORKSPACE HEALTHY</p><h2>Make the next step clear.</h2><p>Use follow-ups for client promises, activity for accountability and settings to configure your business workspace.</p><Link href="/settings">Review workspace settings <ArrowUpRight size={14}/></Link></div>
+        </section>
         <footer className="cf-dash-footer">Clientflow <span>·</span> A private workspace for your team</footer>
       </div>
     </main>
