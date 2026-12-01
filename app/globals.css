@@ -167,3 +167,26 @@ tbody td,.focus-item{border-color:#eee8de;color:#77756c}
 .border-slate-200,.border-slate-100{border-color:#e8e1d5!important}
 .hover\\:bg-slate-50:hover{background-color:#faf7f0!important}
 .hover\\:text-slate-800:hover{color:#292923!important}
+
+
+/* Final refinement pass: typography, accessibility, consistency */
+body{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;line-height:1.5}
+h1,h2,h3,h4,.brand-name,.auth-card h1,.welcome-row h1,.panel-heading h2{font-family:'Manrope','DM Sans',ui-sans-serif,sans-serif}
+::selection{background:#ead4c7;color:#553426}
+:focus-visible{outline:3px solid #b77b60!important;outline-offset:2px}
+button,a,input,select,textarea{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+input,select,textarea{max-width:100%}
+button:disabled{opacity:.55;cursor:not-allowed}
+a{text-decoration:none}
+main{min-width:0}
+@media(max-width:700px){
+  body{font-size:14px}
+  input,select,textarea{font-size:16px!important}
+  .auth-card{width:100%;max-width:440px}
+  .modal-backdrop{overflow-y:auto}
+  .modal{width:100%;margin-top:auto}
+}
+@media(min-width:701px){
+  .stat-card,.panel,.auth-card,.modal{transition:border-color .16s ease,box-shadow .16s ease}
+  .stat-card:hover{border-color:#d9cabb}
+}
