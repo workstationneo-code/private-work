@@ -19,7 +19,7 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
   supabase.from("invoice_payments").select("id,invoice_id,amount,method,reference,paid_at").order("paid_at",{ascending:false}).limit(1000),
   supabase.from("workspace_settings").select("settings").eq("id",true).maybeSingle()
  ]);
- const workspaceSettings=(workspace?.settings??{}) as {modules?:Record<string,boolean>};
+ const workspaceSettings=(workspace?.settings??{}) as {modules?:Record<string,boolean>;default_currency?:string};
  if(!workspaceSettings.modules?.finance) redirect("/settings?module=finance-disabled");
  const clientNames=new Map((clients??[]).map(c=>[c.id,c.display_name]));
  const paidByInvoice=new Map<string,number>();
@@ -37,7 +37,7 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
    <form action={createInvoiceAction} className="cf-package-form">
     <label>Invoice number<input name="invoice_number" required maxLength={80} placeholder="VEL-2026-001"/></label>
     <label>Client<select name="client_id" required defaultValue=""><option value="" disabled>Select client</option>{(clients??[]).map(c=><option key={c.id} value={c.id}>{c.display_name}</option>)}</select></label>
-    <label>Currency<select name="currency_code" defaultValue="EGP">{["EGP","USD","EUR","SAR","AED"].map(c=><option key={c}>{c}</option>)}</select></label>
+    <label>Currency<select name="currency_code" defaultValue={workspaceSettings.default_currency ?? "EGP"}>{["EGP","USD","EUR","GBP","SAR","AED","SYP"].map(c=><option key={c}>{c}</option>)}</select></label>
     <label>Subtotal<input name="subtotal" type="number" min="0" step="0.01" required defaultValue="0"/></label>
     <label>Tax / extra charges<input name="tax_amount" type="number" min="0" step="0.01" defaultValue="0"/></label>
     <label>Issue date<input name="issued_at" type="date"/></label>
