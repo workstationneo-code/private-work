@@ -11,11 +11,14 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const [{ data: proposals, error }, { data: clients }, { data: versions }] = await Promise.all([
+  const [{ data: proposals, error }, { data: clients }, { data: versions }, { data: workspace }] = await Promise.all([
     supabase.from("proposals").select("id,client_id,title,proposal_url,github_url,preview_url,final_url,status,currency,quoted_amount,expires_at,created_at").order("created_at", { ascending: false }).limit(200),
     supabase.from("clients").select("id,display_name").order("display_name"),
-    supabase.from("proposal_versions").select("id,proposal_id,version_number,quoted_amount,currency,created_at").order("version_number", { ascending: false }).limit(500)
+    supabase.from("proposal_versions").select("id,proposal_id,version_number,quoted_amount,currency,created_at").order("version_number", { ascending: false }).limit(500),
+    supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle()
   ]);
+  const regional = (workspace?.settings ?? {}) as { default_currency?: string };
+  const defaultCurrency = regional.default_currency ?? "EGP";
   const clientNames = new Map((clients ?? []).map(c => [c.id, c.display_name]));
   const versionsByProposal = new Map<string, typeof versions>();
   for (const version of versions ?? []) { const list = versionsByProposal.get(version.proposal_id) ?? []; list.push(version); versionsByProposal.set(version.proposal_id, list); }
@@ -35,7 +38,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
         <label>GitHub repository<input name="github_url" type="url" placeholder="https://github.com/…"/></label>
         <label>Live preview<input name="preview_url" type="url" placeholder="https://…"/></label>
         <label>Quoted amount<input name="quoted_amount" type="number" min="0" step="0.01" placeholder="Optional"/></label>
-        <label>Currency<select name="currency" defaultValue="EGP">{["EGP","USD","EUR","SAR","AED"].map(c => <option key={c}>{c}</option>)}</select></label>
+        <label>Currency<select name="currency" defaultValue={defaultCurrency}>{["EGP","USD","EUR","GBP","SAR","AED","SYP"].map(c => <option key={c}>{c}</option>)}</select></label>
         <button type="submit" className="cf-module-primary">Save proposal</button>
       </form>
       <p className="cf-module-footnote">One active proposal per client. Keep revisions in that proposal’s version history.</p>
@@ -51,7 +54,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
           <label>Preview URL<input name="preview_url" type="url" defaultValue={p.preview_url ?? ""} placeholder="https://"/></label>
           <label>Final website URL<input name="final_url" type="url" defaultValue={p.final_url ?? ""} placeholder="https://"/></label>
           <label>Quoted amount<input name="quoted_amount" type="number" min="0" step="0.01" defaultValue={p.quoted_amount ?? ""}/></label>
-          <label>Currency<select name="currency" defaultValue={p.currency}>{["EGP","USD","EUR","SAR","AED"].map(c => <option key={c}>{c}</option>)}</select></label>
+          <label>Currency<select name="currency" defaultValue={p.currency}>{["EGP","USD","EUR","GBP","SAR","AED","SYP"].map(c => <option key={c}>{c}</option>)}</select></label>
           <label>Expiry date<input name="expires_at" type="date" defaultValue={p.expires_at ? String(p.expires_at).slice(0,10) : ""}/></label>
           <button className="cf-module-primary" type="submit">Save new version</button>
         </form>
