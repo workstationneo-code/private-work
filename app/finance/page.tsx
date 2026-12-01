@@ -22,11 +22,11 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
  const paidByInvoice=new Map<string,number>();
  for(const payment of payments??[]) paidByInvoice.set(payment.invoice_id,(paidByInvoice.get(payment.invoice_id)??0)+Number(payment.amount));
  const list=(invoices??[]) as Invoice[];
- const outstanding=list.filter(i=>!["paid","void"].includes(i.status)).reduce((sum,i)=>sum+Math.max(0,Number(i.total)-(paidByInvoice.get(i.id)??0)),0);
+ const openInvoices=list.filter(i=>!["paid","void"].includes(i.status)).length;
  const paidCount=list.filter(i=>i.status==="paid").length;
  return <main className="cf-module-page"><div className="cf-module-wrap">
   <Link href="/" className="cf-module-back"><ArrowLeft size={15}/> Overview</Link>
-  <header className="cf-module-heading"><div><span className="cf-module-kicker">Workspace / Internal records</span><h1>Finance & invoices</h1><p>Track quotes converted to invoices and manually record payments. No payment is collected here.</p></div><div className="cf-module-summary"><span>Outstanding balance · mixed currencies</span><strong>{list.length}</strong><small>{paidCount} paid invoices</small></div></header>
+  <header className="cf-module-heading"><div><span className="cf-module-kicker">Workspace / Internal records</span><h1>Finance & invoices</h1><p>Track quotes converted to invoices and manually record payments. No payment is collected here.</p></div><div className="cf-module-summary"><span>Open invoices</span><strong>{openInvoices}</strong><small>{paidCount} paid invoices</small></div></header>
   {params.saved&&<p className="cf-module-notice success">{params.saved==="payment"?"Payment recorded and invoice balance updated.":"Invoice created in draft status."}</p>}
   {params.error&&<p className="cf-module-notice warning">{params.error==="overpayment"?"That payment is higher than the remaining balance.": "The invoice or payment could not be saved. Check the details and try again."}</p>}
   <section className="cf-module-panel cf-package-create"><div className="cf-module-panel-head"><div><span className="cf-module-kicker">Create a record</span><h2><Plus size={17}/> New invoice</h2><p>Invoices start as drafts. Update them after you have issued them to the client.</p></div><span className="cf-communication-icon"><ReceiptText size={19}/></span></div>
