@@ -19,7 +19,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
   const clientNames = new Map((clients ?? []).map(c => [c.id, c.display_name]));
   const versionsByProposal = new Map<string, typeof versions>();
   for (const version of versions ?? []) { const list = versionsByProposal.get(version.proposal_id) ?? []; list.push(version); versionsByProposal.set(version.proposal_id, list); }
-  const messages: Record<string,string> = { invalid:"Check the proposal title, URLs, currency and quote.", exists:"This client already has an active proposal. Update its status or use its version history instead of creating another.", database:"Could not check existing proposals. Please retry.", save:"Could not save the proposal. Verify database setup.", update:"Could not update proposal status." };
+  const messages: Record<string,string> = { invalid:"Check the proposal title, URLs, currency and quote.", exists:"This client already has an active proposal. Update its status or use its version history instead of creating another.", database:"Could not check existing proposals. Please retry.", save:"Could not save the proposal. Verify database setup.", update:"Could not update proposal status.", locked:"This quote is locked because the proposal has been approved or won." };
   const activeCount = (proposals ?? []).filter(p => !["rejected","expired","lost"].includes(p.status)).length;
   const approvedCount = (proposals ?? []).filter(p => ["approved","won"].includes(p.status)).length;
   return <main className="cf-module-page"><div className="cf-module-wrap">
@@ -43,7 +43,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
     <section className="cf-proposal-list">{error ? <div className="cf-module-empty">Proposal records could not be loaded. Check the workspace database connection.</div> : !(proposals ?? []).length ? <div className="cf-module-empty"><FileText size={27}/><h2>No proposals yet</h2><p>Create a record to start tracking a client website or proposal.</p></div> : (proposals ?? []).map(p => <article className="cf-proposal-card" key={p.id}>
       <div className="cf-proposal-main"><Link href={"/clients/"+p.client_id} className="cf-proposal-client">{clientNames.get(p.client_id) || "Client"}</Link><h2>{p.title}</h2><p className="cf-proposal-meta">{p.quoted_amount == null ? "No quote added" : new Intl.NumberFormat("en",{style:"currency",currency:p.currency || "EGP",maximumFractionDigits:0}).format(Number(p.quoted_amount))} <span>·</span> Added {new Date(p.created_at).toLocaleDateString()}</p><div className="cf-proposal-links">{p.proposal_url && <a href={p.proposal_url} target="_blank" rel="noreferrer"><FileText size={13}/> Proposal <ExternalLink size={11}/></a>}{p.github_url && <a href={p.github_url} target="_blank" rel="noreferrer"><Code2 size={13}/> Repository <ExternalLink size={11}/></a>}{p.preview_url && <a href={p.preview_url} target="_blank" rel="noreferrer"><Globe2 size={13}/> Preview <ExternalLink size={11}/></a>}{p.final_url && <a href={p.final_url} target="_blank" rel="noreferrer" className="final"><Globe2 size={13}/> Live website <ExternalLink size={11}/></a>}</div></div>
       <div className="cf-proposal-controls"><form action={updateProposalStatusAction.bind(null,p.id)} className="cf-proposal-status"><label htmlFor={"status-"+p.id}>Status</label><div><select id={"status-"+p.id} name="status" defaultValue={p.status}>{["draft","sent","viewed","approved","rejected","expired","won","lost"].map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase()+s.slice(1)}</option>)}</select><button type="submit">Update</button></div></form>
-      <details className="cf-proposal-edit"><summary>Edit details & versions ({(versionsByProposal.get(p.id) ?? []).length})</summary>
+      {["approved","won"].includes(p.status) ? <p className="cf-proposal-locked">Approved quote · locked</p> : <details className="cf-proposal-edit"><summary>Edit details & versions ({(versionsByProposal.get(p.id) ?? []).length})</summary>
         <form action={updateProposalDetailsAction.bind(null,p.id)} className="cf-proposal-edit-form">
           <label>Title<input name="title" required maxLength={180} defaultValue={p.title}/></label>
           <label>Proposal URL<input name="proposal_url" type="url" defaultValue={p.proposal_url ?? ""} placeholder="https://"/></label>
@@ -56,7 +56,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
           <button className="cf-module-primary" type="submit">Save new version</button>
         </form>
         <div className="cf-proposal-version-list">{(versionsByProposal.get(p.id) ?? []).slice(0,5).map(v => <span key={v.id}>Version {v.version_number} · {new Date(v.created_at).toLocaleDateString()} · {v.quoted_amount == null ? "No quote" : new Intl.NumberFormat("en",{style:"currency",currency:v.currency || "EGP",maximumFractionDigits:0}).format(Number(v.quoted_amount))}</span>)}</div>
-      </details></div>
+      </details>}</div>
     </article>)}</section>
   </div></main>;
 }
