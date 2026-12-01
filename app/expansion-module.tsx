@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Plus, RefreshCw, Search, ExternalLink, FolderKanban, CircleCheck, Clock3, AlertCircle } from "lucide-react";
 
-type Field = { name:string; label:string; type?:"text"|"number"|"date"|"url"|"select"|"client"|"project"; required?:boolean; options?:string[]; placeholder?:string };
+type Field = { name:string; label:string; type?:"text"|"number"|"date"|"datetime-local"|"url"|"select"|"client"|"project"; required?:boolean; options?:string[]; placeholder?:string };
 type Props = { title:string; eyebrow:string; description:string; table:string; fields:Field[]; columns:string[]; select?:string; order?:string; helper?:string };
 export function ExpansionModule({title,eyebrow,description,table,fields,columns,select="*",order="created_at",helper}:Props) {
  const supabase=useMemo(()=>createClient(),[]);
@@ -24,7 +24,7 @@ export function ExpansionModule({title,eyebrow,description,table,fields,columns,
  async function submit(form:FormData){
   setBusy(true);setError("");setNotice("");
   const payload:Record<string,any>={};
-  for(const f of fields){const value=String(form.get(f.name)??"").trim();if(value)payload[f.name]=f.type==="number"?Number(value):value;}
+  for(const f of fields){const value=String(form.get(f.name)??"").trim();if(value)payload[f.name]=f.type==="number"?Number(value):f.type==="datetime-local"?new Date(value).toISOString():value;}
   const {error}=await supabase.from(table).insert(payload);
   if(error)setError(error.message);else{setNotice("Saved to the shared workspace.");(document.getElementById("expansion-create-form") as HTMLFormElement|null)?.reset();await load();}
   setBusy(false);
