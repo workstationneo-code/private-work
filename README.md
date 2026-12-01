@@ -78,7 +78,7 @@ Clientflow exposes `POST /api/enquiries` for trusted proposal websites. It valid
 
 See [the enquiry webhook integration guide](docs/enquiry-webhook.md) for the request format and setup steps.
 
-The SAT Math and Gabr Academy proposal forms now include server-side forwarding code into Clientflow. They are **not considered connected** until the matching Production environment secrets are configured and test enquiries are confirmed in Clientflow. See `docs/enquiry-webhook.md` for setup. Mohamed Ismail and Maximo Gold still need integration from their active source repositories.
+Server-side forwarding code is now in place for Abdullah Khaled SAT Math, Gabr Academy, Mohamed Ismail and Maximo Gold. The sites are **not considered live-connected** until matching Production environment secrets are configured, each source is redeployed, and test enquiries are confirmed in Clientflow. See `docs/enquiry-webhook.md` for setup.
 
 ## Database migrations
 
