@@ -60,7 +60,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       <nav className="cf-nav" aria-label="Main navigation">
         {groups.map(group => <section className="cf-nav-group" key={group.label}>
           <p className="cf-nav-label">{group.label}</p>
-          {group.items.filter(item => !item.module || modules[item.module]).map(item => {
+          {group.items.filter(item => !("module" in item) || modules[item.module]).map(item => {
             const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(item.href + "/");
             const Icon = item.icon;
             return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className={active ? "cf-nav-link active" : "cf-nav-link"} aria-current={active ? "page" : undefined}>
