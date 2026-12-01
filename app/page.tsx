@@ -23,11 +23,12 @@ function formatMoney(value: number) {
 
 export default async function Dashboard() {
   const supabase = await createClient();
-  const [{ data: { user } }, profileResult] = await Promise.all([
-    supabase.auth.getUser(),
-    supabase.from("profiles").select("display_name,preferred_language").eq("id", user?.id ?? "").maybeSingle()
-  ]);
+  const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const { data: profile } = await supabase.from("profiles")
+    .select("display_name,preferred_language")
+    .eq("id", user.id)
+    .maybeSingle();
 
   const [
     clientsResult, enquiriesResult, followUpsResult, dealsResult,
@@ -43,7 +44,7 @@ export default async function Dashboard() {
     supabase.from("follow_ups").select("id,title,due_at,priority,status").eq("status", "pending").order("due_at", { ascending: true }).limit(5)
   ]);
 
-  const displayName = profileResult.data?.display_name || user.user_metadata?.display_name || user.email?.split("@")[0] || "Partner";
+  const displayName = profile?.display_name || user.user_metadata?.display_name || user.email?.split("@")[0] || "Partner";
   const pipelineEGP = (dealsResult.data ?? []).filter((deal) => deal.currency_code === "EGP").reduce((sum, deal) => sum + Number(deal.amount || 0), 0);
   const hasDataError = [clientsResult, enquiriesResult, followUpsResult, dealsResult, supportResult, recentClientsResult, recentEnquiriesResult, recentFollowUpsResult].some((result) => result.error);
 
