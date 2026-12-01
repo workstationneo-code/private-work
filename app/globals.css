@@ -254,3 +254,61 @@ body{background:var(--cf-bg);color:var(--cf-ink)}
 .cf-page button:disabled{cursor:not-allowed}
 .cf-page h1,.cf-page h2,.cf-page h3{letter-spacing:-.025em}
 @media(prefers-reduced-motion:reduce){.cf-mobile-sidebar{transition:none}.cf-nav-link{transition:none}}
+
+
+/* Clientflow dashboard — unified warm editorial interface */
+.cf-dashboard{min-height:calc(100vh - 64px);padding:42px clamp(18px,3.4vw,52px) 26px;background:#f7f5f0!important;color:#292820!important}
+.cf-dashboard-inner{max-width:1380px;margin:0 auto}
+.cf-dash-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:30px}
+.cf-eyebrow{margin:0;color:#a39b8e;font-size:9px;font-weight:800;letter-spacing:1.55px;text-transform:uppercase}
+.cf-eyebrow span{padding:0 5px;color:#c4b9a9}
+.cf-dash-heading h1{margin:10px 0 7px;color:#292820;font-family:Manrope, sans-serif;font-size:clamp(27px,3vw,36px);font-weight:750;letter-spacing:-1.5px;line-height:1.15}
+.cf-subheading{margin:0;color:#827e73;font-size:13px}
+.cf-dash-actions{display:flex;flex-wrap:wrap;gap:9px}
+.cf-button-primary,.cf-button-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 15px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;transition:background .16s,border-color .16s}
+.cf-button-primary{background:#a96143;color:#fff}
+.cf-button-primary:hover{background:#914e35}
+.cf-button-secondary{border:1px solid #e6dfd4;background:#fffefa;color:#5e594f}
+.cf-button-secondary:hover{background:#f2eee6}
+.cf-data-alert{margin:0 0 18px;padding:12px 15px;border:1px solid #ead8bf;border-radius:10px;background:#fbf3e8;color:#805f38;font-size:12px}
+.cf-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}
+.cf-metric{display:block;min-width:0;padding:18px 19px 17px;border:1px solid #eae5db;border-radius:13px;background:#fffefa;text-decoration:none;transition:transform .16s,border-color .16s,box-shadow .16s}
+.cf-metric:hover{transform:translateY(-2px);border-color:#d9c9b8;box-shadow:0 8px 24px #40311b0a}
+.cf-metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#827e73;font-size:11px;font-weight:600}
+.cf-metric-top i,.cf-panel-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f5e9e2;color:#a96143;font-style:normal}
+.cf-metric strong{display:block;margin:13px 0 3px;color:#292820;font-family:Manrope,sans-serif;font-size:29px;font-weight:750;letter-spacing:-1px}
+.cf-metric small{color:#a09a8e;font-size:10px}
+.cf-dash-main{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-bottom:14px}
+.cf-panel{min-width:0;border:1px solid #eae5db;border-radius:14px;background:#fffefa;padding:21px}
+.cf-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.cf-panel-heading h2{margin:6px 0 4px;color:#302e27;font-family:Manrope,sans-serif;font-size:17px;font-weight:750;letter-spacing:-.45px}
+.cf-panel-heading p:not(.cf-eyebrow){margin:0;color:#938d81;font-size:11px}
+.cf-panel-icon{width:39px;height:39px;flex:none}
+.cf-panel-icon.sage{background:#edf0e9;color:#687b62}
+.cf-pipeline-value{margin:27px 0 24px;color:#292820;font-family:Manrope,sans-serif;font-size:clamp(29px,4vw,39px);font-weight:750;letter-spacing:-1.6px}
+.cf-panel-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:13px;border-top:1px solid #f0ece5;color:#a09a8e;font-size:10px}
+.cf-panel-foot a,.cf-data-panel>header a{display:inline-flex;align-items:center;gap:5px;color:#a96143;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap}
+.cf-shortcuts{margin-top:15px}
+.cf-shortcut{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid #f0ece5;color:#9a9387;text-decoration:none}
+.cf-shortcut>i{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:9px;background:#f5f1e9;color:#8a7965;font-style:normal}
+.cf-shortcut>span{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.cf-shortcut b{color:#454239;font-size:11px;font-weight:700}
+.cf-shortcut small{color:#a09a8e;font-size:10px}
+.cf-shortcut:hover b{color:#a96143}
+.cf-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cf-data-panel{padding:18px 18px 8px}
+.cf-data-panel>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cf-data-panel>header h2{margin:0;color:#302e27;font-family:Manrope,sans-serif;font-size:13px;font-weight:750;letter-spacing:-.2px}
+.cf-list-row{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 0;border-top:1px solid #f0ece5}
+.cf-list-avatar{display:grid;place-items:center;width:31px;height:31px;flex:none;border-radius:50%;background:#eee9df;color:#746b5c;font-size:11px;font-weight:800}
+.cf-list-avatar.warm{background:#f5e9e2;color:#a96143}
+.cf-list-avatar.sage{background:#edf0e9;color:#687b62}
+.cf-list-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.cf-list-copy b{overflow:hidden;color:#454239;font-size:11px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.cf-list-copy span{overflow:hidden;color:#a09a8e;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.cf-stage{max-width:76px;overflow:hidden;padding:4px 7px;border-radius:20px;background:#f5f2eb;color:#81796d;font-size:9px;text-overflow:ellipsis;text-transform:capitalize;white-space:nowrap}
+.cf-empty{display:grid;min-height:126px;place-items:center;padding:18px;color:#a09a8e;font-size:11px;text-align:center}
+.cf-dash-footer{padding-top:20px;color:#aaa496;font-size:10px}
+.cf-dash-footer span{padding:0 4px;color:#c7bfb2}
+@media(max-width:1050px){.cf-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-lists{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-lists .cf-data-panel:last-child{grid-column:1/-1}}
+@media(max-width:700px){.cf-dashboard{min-height:calc(100dvh - 58px);padding:25px 15px 22px}.cf-dash-heading{align-items:flex-start;flex-direction:column;gap:17px;margin-bottom:22px}.cf-dash-heading h1{font-size:28px}.cf-dash-actions{width:100%}.cf-dash-actions a{flex:1}.cf-metrics{gap:9px}.cf-metric{padding:14px}.cf-metric strong{font-size:25px}.cf-metric-top{font-size:10px}.cf-metric-top i{width:30px;height:30px}.cf-dash-main,.cf-lists{grid-template-columns:1fr;gap:10px}.cf-lists .cf-data-panel:last-child{grid-column:auto}.cf-panel{padding:17px}.cf-pipeline-value{margin:22px 0}.cf-panel-foot{align-items:flex-start;flex-direction:column}.cf-data-panel{padding:16px 15px 7px}}
