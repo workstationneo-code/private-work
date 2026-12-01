@@ -20,17 +20,33 @@ export default async function ClientProfilePage({ params }: { params: Promise<{ 
     supabase.from("activity_logs").select("id,actor_id,action,details,created_at").eq("entity_type", "client").eq("entity_id", id).order("created_at", { ascending: false }).limit(30),
     supabase.from("communication_logs").select("id,channel,direction,subject,message,sent_at,created_at").eq("client_id", id).order("created_at", { ascending: false }).limit(50)
   ]);
-  if (error || !client) notFound();
+  if (error) {
+    return (
+      <main className="cf-client-page">
+        <div className="cf-client-wrap">
+          <Link href="/clients" className="cf-client-back"><ArrowLeft size={15}/> Back to clients</Link>
+          <section className="cf-client-error">
+            <div className="cf-client-error-icon"><Building2 size={22}/></div>
+            <p className="cf-eyebrow">CLIENT PROFILE</p>
+            <h1>We couldn’t load this client.</h1>
+            <p>Your account may not have access to this record, or the workspace connection may need attention. Your client data has not been changed.</p>
+            <Link href="/clients" className="cf-client-primary">Return to client directory</Link>
+          </section>
+        </div>
+      </main>
+    );
+  }
+  if (!client) notFound();
 
   return (
-    <main className="min-h-screen bg-[#f6f7fb] px-5 py-8 text-[#202638] md:px-10">
-      <div className="mx-auto max-w-5xl">
-        <Link href="/clients" className="mb-7 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft size={16}/> Back to clients</Link>
-        <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-start gap-4"><div className="grid h-12 w-12 place-items-center rounded-xl bg-indigo-50 text-indigo-600"><Building2 size={22}/></div><div><div className="mb-1 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Client profile</div><h1 className="text-2xl font-bold tracking-tight">{client.display_name}</h1><p className="mt-1 text-sm text-slate-500">{client.company_name || "Individual client"}</p><div className="mt-2 flex items-center gap-2 text-[11px] text-slate-400"><CalendarDays size={13}/> Added {new Date(client.created_at).toLocaleDateString()}</div></div></div>
-          <form action={archiveClientFormAction.bind(null, id)}><button className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"><Archive size={14}/> Archive client</button></form>
+    <main className="cf-client-page">
+      <div className="cf-client-wrap">
+        <Link href="/clients" className="cf-client-back"><ArrowLeft size={15}/> Back to clients</Link>
+        <div className="cf-client-header">
+          <div className="cf-client-identity"><div className="cf-client-mark"><Building2 size={21}/></div><div><p className="cf-eyebrow">CLIENT PROFILE</p><h1>{client.display_name}</h1><p className="cf-client-company">{client.company_name || "Individual client"}</p><div className="cf-client-date"><CalendarDays size={13}/> Added {new Date(client.created_at).toLocaleDateString()}</div></div></div>
+          <form action={archiveClientFormAction.bind(null, id)}><button className="cf-client-archive"><Archive size={14}/> Archive client</button></form>
         </div>
-        <div className="grid gap-5">
+        <div className="cf-client-sections">
           <ClientDetailForm client={client}/>
           <ClientContacts clientId={id} contacts={contacts ?? []}/>
           <ClientNotes clientId={id} notes={notes ?? []}/>
