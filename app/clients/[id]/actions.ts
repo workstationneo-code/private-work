@@ -100,3 +100,8 @@ export async function addCommunicationLogAction(id: string, formData: FormData):
   await supabase.from("activity_logs").insert({ actor_id: user.id, entity_type: "client", entity_id: id, action: "client.communication_logged", details: { channel, direction } });
   revalidatePath("/clients/" + id);
 }
+
+
+export async function archiveClientFormAction(id: string, formData: FormData): Promise<void> {
+  await archiveClientAction(id, formData);
+}
