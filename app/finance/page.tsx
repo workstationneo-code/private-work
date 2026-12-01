@@ -26,7 +26,9 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
  for(const payment of payments??[]) paidByInvoice.set(payment.invoice_id,(paidByInvoice.get(payment.invoice_id)??0)+Number(payment.amount));
  const list=(invoices??[]) as Invoice[];
  const openInvoices=list.filter(i=>!["paid","void"].includes(i.status)).length;
- const paidCount=list.filter(i=>i.status==="paid").length;\n const todayCairo=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const paidCount=list.filter(i=>i.status==="paid").length;
+ const todayCairo=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const todayCairo=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  return <main className="cf-module-page"><div className="cf-module-wrap">
   <Link href="/" className="cf-module-back"><ArrowLeft size={15}/> Overview</Link>
   <header className="cf-module-heading"><div><span className="cf-module-kicker">Workspace / Internal records</span><h1>Finance & invoices</h1><p>Track quotes converted to invoices and manually record payments. No payment is collected here.</p></div><div className="cf-module-summary"><span>Open invoices</span><strong>{openInvoices}</strong><small>{paidCount} paid invoices</small></div></header>
@@ -47,6 +49,8 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
   {error?<div className="cf-module-empty"><FileText size={24}/><b>Finance records unavailable</b><span>Check the database connection and try again.</span></div>:!list.length?<div className="cf-module-empty"><Banknote size={24}/><b>No invoices yet</b><span>Create a draft invoice when a client accepts an offer.</span></div>:
    <section className="cf-invoice-list">{list.map(invoice=>{
     const paid=paidByInvoice.get(invoice.id)??0; const balance=Math.max(0,Number(invoice.total)-paid);
+    const isOverdue=Boolean(invoice.due_at && invoice.due_at < todayCairo && balance > 0 && ["sent","partially_paid"].includes(invoice.status));
+    const statusLabel=isOverdue?"overdue":invoice.status;
     const history=(payments??[]).filter(p=>p.invoice_id===invoice.id);
     return <article key={invoice.id} className="cf-invoice-card">
      <div className="cf-invoice-head"><div><span className="cf-module-kicker">{invoice.invoice_number}</span><h2>{clientNames.get(invoice.client_id)||"Client"}</h2><p>Issued {invoice.issued_at||"Not issued"}{invoice.due_at?" · Due "+invoice.due_at:""}</p></div><span className={"cf-invoice-status "+statusLabel}>{statusLabel.replace("_"," ")}</span></div>
