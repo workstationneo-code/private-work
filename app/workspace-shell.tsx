@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
-  Activity, Bell, CalendarClock, ChevronRight, ClipboardList, ReceiptText,
+  Activity, Bell, CalendarClock, ChevronRight, ClipboardList, ReceiptText, Megaphone, FolderKanban, CalendarDays, FolderOpen, Globe2, Workflow, ChartNoAxesCombined, Search, Contact,
   FileText, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Settings2, Package,
   Users, Wallet, X, MessagesSquare
 } from "lucide-react";
@@ -24,6 +24,19 @@ const groups: { label: string; items: NavigationItem[] }[] = [
     { href: "/pipeline", label: "Sales pipeline", icon: Wallet },
     { href: "/proposals", label: "Proposals & websites", icon: FileText },
     { href: "/packages", label: "Service pricing", icon: Package },
+  ]},
+  { label: "Growth & insight", items: [
+    { href: "/marketing", label: "Leads & marketing", icon: Megaphone },
+    { href: "/analytics", label: "Business analytics", icon: ChartNoAxesCombined },
+    { href: "/search", label: "Global search", icon: Search },
+  ]},
+  { label: "Projects & resources", items: [
+    { href: "/projects", label: "Projects", icon: FolderKanban },
+    { href: "/portfolio", label: "Website portfolio", icon: Globe2 },
+    { href: "/documents", label: "Documents & files", icon: FolderOpen },
+    { href: "/calendar", label: "Team calendar", icon: CalendarDays },
+    { href: "/client-portal", label: "Client portal", icon: Contact },
+    { href: "/automations", label: "Automations", icon: Workflow },
   ]},
   { label: "Operations", items: [
     { href: "/tasks", label: "Tasks", icon: ClipboardList, module: "tasks" },
@@ -44,7 +57,8 @@ const arabicLabels: Record<string,string> = {
   "Proposals & websites":"العروض والمواقع","Service pricing":"تسعير الخدمات","Operations":"العمليات",
   "Tasks":"المهام","Finance & invoices":"المالية والفواتير","Team & service":"الفريق والخدمة",
   "Partner chat":"محادثة الشركاء","Customer support":"دعم العملاء","Activity log":"سجل النشاط",
-  "Notifications":"الإشعارات","Workspace settings":"إعدادات مساحة العمل","Workspace":"مساحة العمل"
+  "Notifications":"الإشعارات","Workspace settings":"إعدادات مساحة العمل","Workspace":"مساحة العمل",
+  "Growth & insight":"النمو والتحليلات","Leads & marketing":"العملاء المحتملون والتسويق","Business analytics":"تحليلات الأعمال","Global search":"بحث شامل","Projects & resources":"المشاريع والموارد","Projects":"المشاريع","Website portfolio":"معرض المواقع","Documents & files":"المستندات والملفات","Team calendar":"تقويم الفريق","Client portal":"بوابة العملاء","Automations":"الأتمتة"
 };
 export function WorkspaceShell({ children, locale = "en" }: { children: React.ReactNode; locale?: "en" | "ar" }) {
   const label = (value: string) => locale === "ar" ? (arabicLabels[value] ?? value) : value;
