@@ -25,7 +25,8 @@ export default async function FollowUpsPage({ searchParams }: { searchParams: Pr
   const items = (data ?? []) as FollowUp[];
   const clientNames = new Map((clients ?? []).map(c => [c.id, c.display_name]));
   const enquiryNames = new Map((enquiries ?? []).map(e => [e.id, e.contact_name || e.company_name || "Enquiry"]));
-  const visibleItems = status ? items.filter(item => item.status === status) : items;\n  const pending = items.filter(item => item.status === "pending").length;
+  const visibleItems = status ? items.filter(item => item.status === status) : items;
+  const pending = items.filter(item => item.status === "pending").length;
   const overdue = items.filter(item => item.status === "pending" && new Date(item.due_at).getTime() < Date.now()).length;
   const tabs = ["", "pending", "completed", "snoozed", "cancelled"];
 
