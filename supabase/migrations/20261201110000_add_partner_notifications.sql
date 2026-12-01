@@ -41,7 +41,8 @@ begin
  return new;
 end;
 $$;
-revoke all on function public.notify_clientflow_partners() from public;
+revoke all on function public.notify_clientflow_partners() from anon, authenticated, public;
+grant execute on function public.notify_clientflow_partners() to service_role;
 drop trigger if exists clientflow_notify_new_enquiry on public.enquiries;
 create trigger clientflow_notify_new_enquiry after insert on public.enquiries
  for each row execute function public.notify_clientflow_partners();
