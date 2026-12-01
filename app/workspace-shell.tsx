@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useState } from "react";
 import {
   Activity, Bell, CalendarClock, ChevronRight, ClipboardList, ReceiptText, Megaphone, FolderKanban, CalendarDays, FolderOpen, Globe2, Workflow, ChartNoAxesCombined, Search, Contact,
   FileText, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Settings2, Package,
@@ -60,19 +59,11 @@ const arabicLabels: Record<string,string> = {
   "Notifications":"الإشعارات","Workspace settings":"إعدادات مساحة العمل","Workspace":"مساحة العمل",
   "Growth & insight":"النمو والتحليلات","Leads & marketing":"العملاء المحتملون والتسويق","Business analytics":"تحليلات الأعمال","Global search":"بحث شامل","Projects & resources":"المشاريع والموارد","Projects":"المشاريع","Website portfolio":"معرض المواقع","Documents & files":"المستندات والملفات","Team calendar":"تقويم الفريق","Client portal":"بوابة العملاء","Automations":"الأتمتة"
 };
-export function WorkspaceShell({ children, locale = "en" }: { children: React.ReactNode; locale?: "en" | "ar" }) {
+export function WorkspaceShell({ children, locale = "en", initialModules = {} }: { children: React.ReactNode; locale?: "en" | "ar"; initialModules?: Record<string, boolean> }) {
   const label = (value: string) => locale === "ar" ? (arabicLabels[value] ?? value) : value;
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [modules, setModules] = useState<Record<string, boolean>>({ tasks: false, finance: false });
-  useEffect(() => {
-    let active = true;
-    const supabase = createClient();
-    supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle().then(({ data }) => {
-      if (active) { const settings = (data?.settings ?? {}) as { modules?: Record<string, boolean> }; setModules(settings.modules ?? {}); }
-    });
-    return () => { active = false; };
-  }, []);
+  const [modules] = useState<Record<string, boolean>>(initialModules);
   const hidden = pathname === "/login" || pathname.startsWith("/setup-required") || pathname.startsWith("/auth/");
   if (hidden) return <>{children}</>;
 
