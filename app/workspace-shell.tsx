@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  Activity, CalendarClock, ChevronRight,
+  Activity, Bell, CalendarClock, ChevronRight,
   FileText, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Settings2,
   Users, Wallet, X
 } from "lucide-react";
@@ -24,6 +24,7 @@ const groups = [
     { href: "/partner-chat", label: "Partner chat", icon: MessageCircle },
     { href: "/support", label: "Customer support", icon: LifeBuoy },
     { href: "/activity", label: "Activity log", icon: Activity },
+    { href: "/notifications", label: "Notifications", icon: Bell },
   ]},
 ];
 
@@ -71,7 +72,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       <header className="cf-topbar">
         <button className="cf-menu-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={20}/></button>
         <div className="cf-topbar-context"><span>VELTRIX</span><b>{groups.flatMap(g=>g.items).find(i => i.href === pathname || (i.href !== "/" && pathname.startsWith(i.href + "/")))?.label ?? (pathname === "/" ? "Dashboard" : "Workspace")}</b></div>
-        <div className="cf-topbar-right"><span className="cf-secure-label"><i/> Private workspace</span><Link href="/activity" aria-label="Open activity log" className="cf-topbar-icon"><Activity size={18}/></Link></div>
+        <div className="cf-topbar-right"><span className="cf-secure-label"><i/> Private workspace</span><Link href="/notifications" aria-label="Open notifications" className="cf-topbar-icon"><Bell size={18}/></Link></div>
       </header>
       <div className="cf-page">{children}</div>
     </div>
