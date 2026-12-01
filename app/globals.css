@@ -669,3 +669,16 @@ body{background:var(--cf-bg);color:var(--cf-ink)}
 .cf-proposal-locked{margin:0;padding:9px 10px;border:1px solid #dce7d7;border-radius:8px;background:#f1f6ee;color:#587457;font-size:9px;font-weight:750}
 
 .cf-package-margin b.negative{color:#a65c49}
+
+/* Arabic workspace shell direction */
+html[dir="rtl"] body{direction:rtl}
+html[dir="rtl"] .cf-app{direction:rtl}
+html[dir="rtl"] .cf-sidebar,html[dir="rtl"] .cf-mobile-sidebar{direction:rtl;text-align:right}
+html[dir="rtl"] .cf-nav-link{direction:rtl;text-align:right}
+html[dir="rtl"] .cf-brand,html[dir="rtl"] .cf-workspace-chip,html[dir="rtl"] .cf-profile{direction:rtl}
+html[dir="rtl"] .cf-topbar-context{text-align:right}
+html[dir="rtl"] .cf-topbar-right{direction:rtl}
+html[dir="rtl"] .cf-page{direction:rtl;text-align:inherit}
+html[dir="rtl"] .cf-nav-link i{right:auto;left:0}
+html[dir="rtl"] .cf-sidebar-bottom{direction:rtl}
+@media(max-width:900px){html[dir="rtl"] .cf-mobile-sidebar{right:0;left:auto;transform:translateX(105%)}html[dir="rtl"] .cf-mobile-sidebar.open{transform:translateX(0)}}
