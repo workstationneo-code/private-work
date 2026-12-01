@@ -2,20 +2,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
-  Activity, ArrowRight, Bell, CalendarClock, FileText,
-  LifeBuoy, MessageCircle, Plus, Users, Wallet
+  ArrowUpRight, CalendarClock, CheckCircle2, CircleDollarSign,
+  FileText, LifeBuoy, MessageSquareText, Plus, Users
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-EG", {
-    day: "numeric", month: "short", year: "numeric",
-    timeZone: "Africa/Cairo"
-  }).format(new Date(value));
-}
+const dateLabel = new Intl.DateTimeFormat("en-EG", {
+  weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Cairo"
+}).format(new Date());
 
-function formatMoney(value: number) {
+function money(value: number) {
   return new Intl.NumberFormat("en-EG", {
     style: "currency", currency: "EGP", maximumFractionDigits: 0
   }).format(value);
@@ -25,106 +22,115 @@ export default async function Dashboard() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+
   const { data: profile } = await supabase.from("profiles")
-    .select("display_name,preferred_language")
-    .eq("id", user.id)
-    .maybeSingle();
+    .select("display_name").eq("id", user.id).maybeSingle();
 
-  const [
-    clientsResult, enquiriesResult, followUpsResult, dealsResult,
-    supportResult, recentClientsResult, recentEnquiriesResult, recentFollowUpsResult
-  ] = await Promise.all([
-    supabase.from("clients").select("id", { count: "exact", head: true }).is("archived_at", null),
-    supabase.from("enquiries").select("id", { count: "exact", head: true }).in("status", ["new", "reviewing", "qualified"]),
-    supabase.from("follow_ups").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("sales_deals").select("amount,currency_code").not("stage", "in", '("won","lost")'),
-    supabase.from("support_tickets").select("id", { count: "exact", head: true }).in("status", ["open", "in_progress", "waiting"]),
-    supabase.from("clients").select("id,display_name,company_name,lifecycle_stage,created_at").is("archived_at", null).order("created_at", { ascending: false }).limit(5),
-    supabase.from("enquiries").select("id,contact_name,company_name,source_name,status,received_at").order("received_at", { ascending: false }).limit(5),
-    supabase.from("follow_ups").select("id,title,due_at,priority,status").eq("status", "pending").order("due_at", { ascending: true }).limit(5)
-  ]);
+  const [clients, enquiries, followUps, deals, support, recentClients, recentEnquiries, dueFollowUps] =
+    await Promise.all([
+      supabase.from("clients").select("id", { count: "exact", head: true }).is("archived_at", null),
+      supabase.from("enquiries").select("id", { count: "exact", head: true }).in("status", ["new", "reviewing", "qualified"]),
+      supabase.from("follow_ups").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      supabase.from("sales_deals").select("amount,currency_code").not("stage", "in", '("won","lost")'),
+      supabase.from("support_tickets").select("id", { count: "exact", head: true }).in("status", ["open", "in_progress", "waiting"]),
+      supabase.from("clients").select("id,display_name,company_name,lifecycle_stage,created_at").is("archived_at", null).order("created_at", { ascending: false }).limit(4),
+      supabase.from("enquiries").select("id,contact_name,company_name,source_name,status,received_at").order("received_at", { ascending: false }).limit(4),
+      supabase.from("follow_ups").select("id,title,due_at,priority").eq("status", "pending").order("due_at", { ascending: true }).limit(4)
+    ]);
 
-  const displayName = profile?.display_name || user.user_metadata?.display_name || user.email?.split("@")[0] || "Partner";
-  const pipelineEGP = (dealsResult.data ?? []).filter((deal) => deal.currency_code === "EGP").reduce((sum, deal) => sum + Number(deal.amount || 0), 0);
-  const hasDataError = [clientsResult, enquiriesResult, followUpsResult, dealsResult, supportResult, recentClientsResult, recentEnquiriesResult, recentFollowUpsResult].some((result) => result.error);
+  const name = profile?.display_name || user.user_metadata?.display_name || user.email?.split("@")[0] || "there";
+  const pipeline = (deals.data ?? []).filter((item) => item.currency_code === "EGP")
+    .reduce((total, item) => total + Number(item.amount || 0), 0);
+  const hasError = [clients,enquiries,followUps,deals,support,recentClients,recentEnquiries,dueFollowUps].some((r) => r.error);
 
   return (
-    <main className="min-h-screen bg-[#f6f7fb] px-5 py-8 text-[#202638] md:px-10">
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-9 flex flex-wrap items-center justify-between gap-4">
+    <main className="cf-dashboard">
+      <div className="cf-dashboard-inner">
+        <header className="cf-dash-heading">
           <div>
-            <div className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-slate-400">Clientflow / Private workspace</div>
-            <h1 className="text-3xl font-bold tracking-tight">Good morning, {displayName}</h1>
-            <p className="mt-2 text-sm text-slate-500">Your shared business overview with Beshoy.</p>
+            <p className="cf-eyebrow">VELTRIX WORKSPACE <span>·</span> {dateLabel}</p>
+            <h1>Good morning, {name}.</h1>
+            <p className="cf-subheading">Here’s what’s happening across your business today.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/clients" className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white"><Plus size={16}/> New client</Link>
-            <Link href="/enquiries" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600"><MessageCircle size={16}/> Inbox</Link>
-            <Link href="/proposals" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600"><FileText size={16}/> Proposals</Link>
-            <Link href="/partner-chat" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600"><MessageCircle size={16}/> Partner chat</Link>
+          <div className="cf-dash-actions">
+            <Link href="/enquiries" className="cf-button-secondary"><MessageSquareText size={16}/> View inbox</Link>
+            <Link href="/clients" className="cf-button-primary"><Plus size={16}/> Add client</Link>
           </div>
         </header>
 
-        {hasDataError && <div role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Some dashboard data is unavailable until all Clientflow database migrations have been applied.</div>}
+        {hasError && <div className="cf-data-alert" role="status">Some information couldn’t be loaded. Check your workspace connection and database permissions.</div>}
 
-        <section className="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric icon={<Users size={18}/>} label="Active clients" value={clientsResult.count ?? 0} href="/clients" detail="Shared client directory"/>
-          <Metric icon={<MessageCircle size={18}/>} label="Open enquiries" value={enquiriesResult.count ?? 0} href="/enquiries" detail="Waiting for review"/>
-          <Metric icon={<CalendarClock size={18}/>} label="Pending follow-ups" value={followUpsResult.count ?? 0} href="/follow-ups" detail="Next client touchpoints"/>
-          <Metric icon={<LifeBuoy size={18}/>} label="Open support tickets" value={supportResult.count ?? 0} href="/support" detail="Customer support queue"/>
+        <section className="cf-metrics" aria-label="Business overview">
+          <Metric href="/clients" label="Active clients" value={clients.count ?? 0} detail="In your shared directory" icon={<Users size={18}/>} />
+          <Metric href="/enquiries" label="Open enquiries" value={enquiries.count ?? 0} detail="Waiting for a response" icon={<MessageSquareText size={18}/>} />
+          <Metric href="/follow-ups" label="Follow-ups due" value={followUps.count ?? 0} detail="Pending touchpoints" icon={<CalendarClock size={18}/>} />
+          <Metric href="/support" label="Support requests" value={support.count ?? 0} detail="Need attention" icon={<LifeBuoy size={18}/>} />
         </section>
 
-        <section className="mb-7 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-start justify-between gap-4">
-              <div><h2 className="font-semibold">Sales pipeline</h2><p className="mt-1 text-sm text-slate-500">Open deal value recorded in EGP</p></div>
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-50 text-indigo-600"><Wallet size={19}/></span>
+        <section className="cf-dash-main">
+          <div className="cf-panel cf-pipeline-panel">
+            <div className="cf-panel-heading">
+              <div><p className="cf-eyebrow">SALES OVERVIEW</p><h2>Pipeline value</h2><p>Open opportunities currently recorded in EGP</p></div>
+              <span className="cf-panel-icon"><CircleDollarSign size={20}/></span>
             </div>
-            <div className="mt-5 text-3xl font-bold tracking-tight">{formatMoney(pipelineEGP)}</div>
-            <p className="mt-2 text-xs text-slate-400">Other currencies are kept separate and are not converted into EGP.</p>
-            <Link href="/pipeline" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600">Open pipeline <ArrowRight size={15}/></Link>
+            <p className="cf-pipeline-value">{money(pipeline)}</p>
+            <div className="cf-panel-foot"><span>Other currencies are shown separately in the pipeline.</span><Link href="/pipeline">View pipeline <ArrowUpRight size={15}/></Link></div>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-start gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-50 text-amber-600"><Activity size={19}/></span><div><h2 className="font-semibold">Workspace health</h2><p className="mt-1 text-sm text-slate-500">Live connection status</p></div></div>
-            <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-emerald-700"><span className="h-2 w-2 rounded-full bg-emerald-500"/> Signed in securely</div>
-            <p className="mt-2 text-xs text-slate-400">You and Beshoy share the same workspace permissions.</p>
-            <Link href="/settings" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600">Workspace settings <ArrowRight size={15}/></Link>
+          <div className="cf-panel cf-focus-panel">
+            <div className="cf-panel-heading">
+              <div><p className="cf-eyebrow">YOUR WORKSPACE</p><h2>Keep things moving</h2><p>A few useful places to pick up from.</p></div>
+              <span className="cf-panel-icon sage"><CheckCircle2 size={20}/></span>
+            </div>
+            <div className="cf-shortcuts">
+              <Shortcut href="/proposals" icon={<FileText size={16}/>} title="Proposals & websites" detail="Track delivery and versions"/>
+              <Shortcut href="/partner-chat" icon={<Users size={16}/>} title="Partner conversation" detail="Stay aligned with your partner"/>
+              <Shortcut href="/support" icon={<LifeBuoy size={16}/>} title="Customer support" detail="Review open requests"/>
+            </div>
           </div>
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-3">
-          <DataPanel title="Recent clients" icon={<Users size={17}/>} href="/clients" empty="New clients will appear here.">
-            {(recentClientsResult.data ?? []).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 border-b border-slate-100 py-3 last:border-0"><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-700">{item.display_name}</p><p className="mt-1 truncate text-xs text-slate-400">{item.company_name || "Individual client"}</p></div><span className="shrink-0 text-[11px] capitalize text-slate-500">{item.lifecycle_stage}</span></div>)}
+        <section className="cf-lists">
+          <DataPanel title="Recently added clients" href="/clients" empty="Your new client records will appear here.">
+            {(recentClients.data ?? []).map((item) => <div className="cf-list-row" key={item.id}>
+              <div className="cf-list-avatar">{(item.display_name || "?").slice(0,1).toUpperCase()}</div>
+              <div className="cf-list-copy"><b>{item.display_name}</b><span>{item.company_name || "Individual client"}</span></div>
+              <span className="cf-stage">{item.lifecycle_stage}</span>
+            </div>)}
           </DataPanel>
-          <DataPanel title="Latest enquiries" icon={<MessageCircle size={17}/>} href="/enquiries" empty="Connected website enquiries will appear here.">
-            {(recentEnquiriesResult.data ?? []).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 border-b border-slate-100 py-3 last:border-0"><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-700">{item.contact_name || item.company_name || "Unnamed enquiry"}</p><p className="mt-1 truncate text-xs text-slate-400">{item.source_name}</p></div><span className="shrink-0 text-[11px] capitalize text-indigo-600">{item.status}</span></div>)}
+          <DataPanel title="Latest enquiries" href="/enquiries" empty="Website enquiries will appear here as they arrive.">
+            {(recentEnquiries.data ?? []).map((item) => <div className="cf-list-row" key={item.id}>
+              <div className="cf-list-avatar warm">{(item.contact_name || item.company_name || "?").slice(0,1).toUpperCase()}</div>
+              <div className="cf-list-copy"><b>{item.contact_name || item.company_name || "New enquiry"}</b><span>{item.source_name || "Website enquiry"}</span></div>
+              <span className="cf-stage">{item.status}</span>
+            </div>)}
           </DataPanel>
-          <DataPanel title="Upcoming follow-ups" icon={<CalendarClock size={17}/>} href="/follow-ups" empty="No pending follow-ups.">
-            {(recentFollowUpsResult.data ?? []).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 border-b border-slate-100 py-3 last:border-0"><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-700">{item.title}</p><p className="mt-1 text-xs text-slate-400">{formatDate(item.due_at)}</p></div><span className="shrink-0 text-[11px] capitalize text-slate-500">{item.priority}</span></div>)}
+          <DataPanel title="Upcoming follow-ups" href="/follow-ups" empty="You’re all caught up. No pending follow-ups.">
+            {(dueFollowUps.data ?? []).map((item) => <div className="cf-list-row" key={item.id}>
+              <div className="cf-list-avatar sage"><CalendarClock size={16}/></div>
+              <div className="cf-list-copy"><b>{item.title}</b><span>{new Intl.DateTimeFormat("en-EG",{day:"numeric",month:"short",timeZone:"Africa/Cairo"}).format(new Date(item.due_at))}</span></div>
+              <span className="cf-stage">{item.priority}</span>
+            </div>)}
           </DataPanel>
         </section>
-
-        <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-          <span>Clientflow CRM · Private partner workspace</span>
-          <span className="inline-flex items-center gap-2"><Bell size={13}/> Data updates when you refresh the dashboard</span>
-        </footer>
+        <footer className="cf-dash-footer">Clientflow <span>·</span> A private workspace for your team</footer>
       </div>
     </main>
   );
 }
 
-function Metric({ icon, label, value, href, detail }: { icon: React.ReactNode; label: string; value: number; href: string; detail: string }) {
-  return <Link href={href} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-    <div className="flex items-center justify-between text-slate-400"><span className="text-sm font-medium">{label}</span><span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-600">{icon}</span></div>
-    <div className="mt-4 text-3xl font-bold tracking-tight text-slate-800">{value.toLocaleString("en-EG")}</div>
-    <p className="mt-1 text-xs text-slate-400">{detail}</p>
+function Metric({href,label,value,detail,icon}:{href:string;label:string;value:number;detail:string;icon:React.ReactNode}) {
+  return <Link href={href} className="cf-metric">
+    <div className="cf-metric-top"><span>{label}</span><i>{icon}</i></div>
+    <strong>{value.toLocaleString("en-EG")}</strong><small>{detail}</small>
   </Link>;
 }
-
-function DataPanel({ title, icon, href, empty, children }: { title: string; icon: React.ReactNode; href: string; empty: string; children: React.ReactNode }) {
-  const hasChildren = Array.isArray(children) ? children.length > 0 : Boolean(children);
-  return <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-    <div className="mb-2 flex items-center justify-between"><h2 className="flex items-center gap-2 font-semibold">{icon}{title}</h2><Link href={href} aria-label={"View " + title} className="text-slate-400 hover:text-indigo-600"><ArrowRight size={16}/></Link></div>
-    {hasChildren ? children : <p className="py-8 text-center text-sm text-slate-400">{empty}</p>}
+function Shortcut({href,icon,title,detail}:{href:string;icon:React.ReactNode;title:string;detail:string}) {
+  return <Link href={href} className="cf-shortcut"><i>{icon}</i><span><b>{title}</b><small>{detail}</small></span><ArrowUpRight size={15}/></Link>;
+}
+function DataPanel({title,href,empty,children}:{title:string;href:string;empty:string;children:React.ReactNode}) {
+  const rows = Array.isArray(children) ? children.filter(Boolean) : children ? [children] : [];
+  return <section className="cf-panel cf-data-panel">
+    <header><h2>{title}</h2><Link href={href}>View all <ArrowUpRight size={14}/></Link></header>
+    {rows.length ? <div>{rows}</div> : <p className="cf-empty">{empty}</p>}
   </section>;
 }
