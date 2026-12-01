@@ -26,7 +26,8 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
   return <main className="cf-module-page"><div className="cf-module-wrap">
     <Link href="/" className="cf-module-back"><ArrowLeft size={15}/> Overview</Link>
     <header className="cf-module-heading"><div><p className="cf-eyebrow">Sales <span>/</span> Opportunities</p><h1>Sales pipeline</h1><p>See what is moving, what needs attention, and what may close next.</p></div><div className="cf-module-summary"><span>Open EGP value</span><strong>{money(total)}</strong><small>Weighted forecast · {money(weighted)}</small></div></header>
-    {params.saved === "1" && <p className="cf-module-notice success">Opportunity added to the shared sales pipeline.</p>}\n    {params.error && <p role="alert" className="cf-module-alert">Could not save or update this opportunity. Check the details and try again.</p>}
+    {params.saved === "1" && <p className="cf-module-notice success">Opportunity added to the shared sales pipeline.</p>}
+    {params.error && <p role="alert" className="cf-module-alert">Could not save or update this opportunity. Check the details and try again.</p>}
     <section className="cf-pipeline-stats"><div><span>Open opportunities</span><strong>{active.length}</strong></div><div><span>Won deals</span><strong>{(deals ?? []).filter(d => d.stage === "won").length}</strong></div><div><span>Lost deals</span><strong>{(deals ?? []).filter(d => d.stage === "lost").length}</strong></div><div><span>Weighted forecast</span><strong>{money(weighted)}</strong></div></section>
     <section className="cf-module-panel cf-create-panel"><div className="cf-module-panel-title"><div className="cf-module-icon"><Plus size={17}/></div><div><h2>Add an opportunity</h2><p>Connect a potential sale to an existing client.</p></div></div>
       <form action={createDealAction} className="cf-pipeline-form">
