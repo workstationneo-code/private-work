@@ -1,66 +1,85 @@
-# CLIENTFLOW CRM
+# Clientflow
 
-Private client-management and business-operations CRM for Omar and Beshoy.
+Clientflow is the shared client and business-operations workspace for Veltrix. Beshoy and Omar use separate sign-in accounts with equal access to the same records.
 
-## Stack
-- Next.js 15 App Router + TypeScript
-- Tailwind CSS
-- Supabase Postgres, Auth, and Realtime
-- Vercel hosting
+## Technology
+
+- Next.js 15 App Router and TypeScript
+- Supabase Postgres, Auth, Row Level Security and Realtime
+- Vercel production hosting
+- Warm, responsive interface designed for desktop and mobile
+
+## Available modules
+
+- **Dashboard** — shared business overview, key counts and recent activity
+- **Clients** — client directory, profiles, contacts, notes and relationship history
+- **Enquiry inbox** — central intake, review and manual conversion to clients
+- **Follow-ups** — due dates, priorities, overdue tracking and completion
+- **Communication** — WhatsApp click-to-chat, email/call/meeting notes and a shared conversation timeline
+- **Sales pipeline** — opportunities, values, probabilities and stage updates
+- **Proposals & websites** — proposal records, repository/preview/live links, status and version history
+- **Service pricing** — shared package catalogue, editable prices and cost-based gross-margin estimates
+- **Partner chat** — private, realtime conversation between the two approved workspace accounts
+- **Customer support** — support tickets, priorities and status tracking
+- **Activity log and notifications** — shared change history and new-enquiry/support alerts
+- **Tasks and finance** — available as optional modules; both are disabled by default and must be enabled in Workspace Settings
+
+AI assistance and automations are intentionally unavailable until a free provider and safe execution rules are configured. No paid AI fallback or automated WhatsApp sending is enabled.
 
 ## Product rules
-- Omar and Beshoy have separate accounts and equal full access.
-- No role-based or partner-specific feature restrictions.
-- Shared client and business records.
-- Arabic and English interfaces with proper RTL support.
-- Enquiries enter a central inbox before being converted into client records.
-- WhatsApp communication is click-to-chat/manual send; no WhatsApp API automation.
-- AI, Finance, and Tasks & Teamwork are included in the roadmap but disabled by default.
-- AI provider restriction: NVIDIA API free tier only; no paid fallback or automatic spending.
 
-## Local setup
-1. Install Node.js 20.9+.
-2. Run `npm install`.
+- Beshoy and Omar have separate accounts and equal workspace capabilities.
+- Only the two approved partner accounts can access workspace data.
+- Enquiries enter the central inbox first; conversion into a client is always a deliberate action.
+- WhatsApp opens a prefilled chat for manual sending. Clientflow does not send WhatsApp messages automatically.
+- Financial records are internal tracking only; the CRM does not process card or bank payments.
+- One active proposal per client; revisions are stored as proposal versions.
+- Optional Tasks and Finance modules are disabled by default.
+
+## Local development
+
+1. Install Node.js 20.9 or later.
+2. Install dependencies with `npm install`.
 3. Copy `.env.example` to `.env.local`.
-4. Add the dedicated Clientflow Supabase project URL and publishable key.
+4. Add the dedicated Clientflow Supabase URL and publishable key.
 5. Run `npm run dev`.
 
-## Authentication and data safety
-- Supabase Auth uses server-managed cookies through `@supabase/ssr`.
-- Protected routes validate JWT claims; an unconfigured deployment is sent to the setup screen.
-- Only publishable Supabase keys belong in browser-exposed environment variables.
-- Never commit service-role/secret keys, database passwords, client records, or real credentials.
-- Create only the two approved partner accounts; public sign-up must remain disabled.
-- All exposed database tables must have Row Level Security policies before application access is enabled.
+## Environment variables
 
-## Integrations
-- SAT Proposal enquiries: `https://sat-proposal-1.vercel.app/admin` is the source admin URL; integration requires a secured webhook/API on the source system.
-- Vercel deployment must be connected to this repository's `main` branch.
-- This repository is the source of truth for the CRM application.
-
-
-## Website enquiry webhook
-
-The authenticated endpoint for connected websites is `POST /api/enquiries`. It stores each submission in the enquiry inbox and does **not** create a client automatically.
-
-Configure these server-side Vercel environment variables before enabling a source website:
+Browser-safe variables:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY` — server-only; never expose it in browser code
-- `ENQUIRY_WEBHOOK_SECRET` — a long random secret shared with the sending website
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `NEXT_PUBLIC_APP_URL`
 
-Send the secret in the `x-clientflow-webhook-secret` header. Example JSON:
+Server-only variables for the enquiry webhook:
 
-```json
-{
-  "source_name": "SAT Proposal",
-  "source_external_id": "submission-123",
-  "contact_name": "Client Name",
-  "company_name": "Example Company",
-  "email": "client@example.com",
-  "phone": "+201000000000",
-  "message": "I need a new website."
-}
-```
+- `SUPABASE_SERVICE_ROLE_KEY` — never expose with a `NEXT_PUBLIC_` prefix
+- `ENQUIRY_WEBHOOK_SECRET` — a long random secret shared only with trusted proposal-site servers
 
-Use a stable `source_external_id` per submission to make retries idempotent. The endpoint retains the original JSON in `source_payload`, limits request bodies to 64 KB, validates common fields, and rejects requests without the shared secret. Website connections must be configured individually; no source website is considered connected until a test submission is received successfully.
+Never commit secrets, database passwords, real client records or credentials.
+
+## Authentication and data security
+
+- Supabase Auth sessions are managed with `@supabase/ssr`.
+- Database Row Level Security restricts shared workspace records to the two approved partner emails.
+- Public sign-up should remain disabled; create partner accounts through Supabase Auth administration.
+- Use only the Supabase publishable key in browser code.
+- Enable Supabase leaked-password protection in Auth password security settings.
+- Do not store the Supabase service-role key in GitHub, browser code or client-side environment variables.
+
+## Enquiry integration
+
+Clientflow exposes `POST /api/enquiries` for trusted proposal websites. It validates a shared secret, stores submissions in the central inbox, and never creates clients automatically.
+
+See [the enquiry webhook integration guide](docs/enquiry-webhook.md) for the request format and setup steps.
+
+The SAT proposal site at `https://sat-proposal-1.vercel.app/admin` is the first intended source. It is **not considered connected** until the source website is configured and a test enquiry is confirmed in Clientflow.
+
+## Database migrations
+
+Database schema changes are tracked under `supabase/migrations`. Apply the migrations to the dedicated Clientflow Supabase project before deploying changes that depend on new tables or columns.
+
+## Deployment
+
+The Vercel project is connected to the `main` branch. A GitHub push may trigger a deployment, but production is considered live only after Vercel reports the deployment as **Ready** and the deployed application passes a sign-in and core-workflow smoke test.
