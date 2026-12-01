@@ -7,7 +7,7 @@ export async function createProposalAction(formData:FormData){
  const client_id=String(formData.get("client_id")??""); const title=String(formData.get("title")??"").trim().slice(0,180);
  const proposal_url=String(formData.get("proposal_url")??"").trim(); const github_url=String(formData.get("github_url")??"").trim(); const preview_url=String(formData.get("preview_url")??"").trim();
  const rawAmount=String(formData.get("quoted_amount")??"").trim(); const quoted_amount=rawAmount?Number(rawAmount):null;
- const currency=String(formData.get("currency")??"EGP"); const allowedCurrencies=["EGP","USD","EUR","SAR","AED"];
+ const currency=String(formData.get("currency")??"EGP"); const allowedCurrencies=["EGP","USD","EUR","GBP","SAR","AED","SYP"];
  if(!client_id||!title||!allowedCurrencies.includes(currency)||[proposal_url,github_url,preview_url].some(v=>v&&!/^https?:\/\//i.test(v))||(quoted_amount!==null&&(!Number.isFinite(quoted_amount)||quoted_amount<0))) redirect("/proposals?error=invalid");
  const {data:existing,error:checkError}=await supabase.from("proposals").select("id").eq("client_id",client_id).not("status","in",'("rejected","expired","lost")').limit(1).maybeSingle();
  if(checkError) redirect("/proposals?error=database"); if(existing) redirect("/proposals?error=exists");
@@ -48,7 +48,7 @@ export async function updateProposalDetailsAction(id: string, formData: FormData
  const quoted_amount=rawAmount?Number(rawAmount):null;
  const currency=String(formData.get("currency")??"EGP");
  const expires_at=String(formData.get("expires_at")??"")||null;
- const allowedCurrencies=["EGP","USD","EUR","SAR","AED"];
+ const allowedCurrencies=["EGP","USD","EUR","GBP","SAR","AED","SYP"];
  if(!title||!allowedCurrencies.includes(currency)||
     [proposal_url,github_url,preview_url,final_url].some(v=>v&&!isValidHttpUrl(v))||
     (quoted_amount!==null&&(!Number.isFinite(quoted_amount)||quoted_amount<0))) redirect("/proposals?error=invalid");
