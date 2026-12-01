@@ -10,7 +10,7 @@ import {
   Users, Wallet, X, MessagesSquare
 } from "lucide-react";
 
-const groups = [
+type NavigationItem = { href: string; label: string; icon: typeof LayoutDashboard; module?: string };\n\nconst groups: { label: string; items: NavigationItem[] }[] = [
   { label: "Overview", items: [{ href: "/", label: "Dashboard", icon: LayoutDashboard }] },
   { label: "Relationships", items: [
     { href: "/clients", label: "Clients", icon: Users },
@@ -58,9 +58,9 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       </Link>
       <div className="cf-workspace-chip"><span className="cf-workspace-avatar">V</span><span><b>Veltrix</b><small>Shared workspace</small></span><ChevronRight size={15}/></div>
       <nav className="cf-nav" aria-label="Main navigation">
-        {groups.filter(group => group.items.some(item => !("module" in item) || modules[item.module])).map(group => <section className="cf-nav-group" key={group.label}>
+        {groups.filter(group => group.items.some(item => !item.module || modules[item.module])).map(group => <section className="cf-nav-group" key={group.label}>
           <p className="cf-nav-label">{group.label}</p>
-          {group.items.filter(item => !("module" in item) || modules[item.module]).map(item => {
+          {group.items.filter(item => !item.module || modules[item.module]).map(item => {
             const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(item.href + "/");
             const Icon = item.icon;
             return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className={active ? "cf-nav-link active" : "cf-nav-link"} aria-current={active ? "page" : undefined}>
