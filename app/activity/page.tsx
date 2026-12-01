@@ -16,7 +16,7 @@ const labels: Record<string,string> = {
   "proposal.created":"Proposal created",
   "proposal.status_changed":"Proposal status changed",
   "support_ticket.created":"Support ticket created",
-  "support_ticket.status_changed":"Support ticket updated"
+  "support_ticket.status_changed":"Support ticket updated",\n  "communication.logged":"Client conversation recorded",\n  "sales_deal.created":"Sales opportunity created",\n  "sales_deal.stage_changed":"Sales opportunity moved",\n  "proposal.version_created":"Proposal version saved"
 };
 
 export default async function ActivityPage() {
