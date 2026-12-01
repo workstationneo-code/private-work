@@ -2,6 +2,12 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  // This server-to-server webhook authenticates itself with a private shared secret.
+  // It must not be redirected to the interactive CRM login page.
+  if (request.nextUrl.pathname === "/api/notifications/dispatch") {
+    return NextResponse.next();
+  }
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const isSetupPage = request.nextUrl.pathname === "/setup-required";
