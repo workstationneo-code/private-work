@@ -50,8 +50,9 @@ export async function updateProposalDetailsAction(id: string, formData: FormData
  if(!title||!allowedCurrencies.includes(currency)||
     [proposal_url,github_url,preview_url,final_url].some(v=>v&&!isValidHttpUrl(v))||
     (quoted_amount!==null&&(!Number.isFinite(quoted_amount)||quoted_amount<0))) redirect("/proposals?error=invalid");
- const {data:current,error:readError}=await supabase.from("proposals").select("client_id").eq("id",id).maybeSingle();
+ const {data:current,error:readError}=await supabase.from("proposals").select("client_id,status").eq("id",id).maybeSingle();
  if(readError||!current) redirect("/proposals?error=update");
+ if(["approved","won"].includes(current.status)) redirect("/proposals?error=locked");
  const snapshot={title,proposal_url:proposal_url||null,github_url:github_url||null,preview_url:preview_url||null,final_url:final_url||null,quoted_amount,currency,expires_at};
  const {error}=await supabase.from("proposals").update({
    title,proposal_url:proposal_url||null,github_url:github_url||null,preview_url:preview_url||null,
