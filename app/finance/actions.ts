@@ -66,3 +66,23 @@ export async function recordInvoicePaymentAction(invoiceId: string, formData: Fo
   revalidatePath("/finance");
   redirect("/finance?saved=payment");
 }
+
+export async function updateInvoiceStatusAction(invoiceId: string, formData: FormData) {
+  const { supabase, user } = await member();
+  const status = String(formData.get("status") ?? "");
+  if (!["sent", "void"].includes(status)) redirect("/finance");
+  const { data: invoice, error: readError } = await supabase.from("invoices")
+    .select("status,invoice_number").eq("id", invoiceId).maybeSingle();
+  if (readError || !invoice || ["paid", "void"].includes(invoice.status)) redirect("/finance?error=update");
+  if (status === "void") {
+    const { data: payments, error } = await supabase.from("invoice_payments").select("amount").eq("invoice_id", invoiceId);
+    if (error || (payments ?? []).some(payment => Number(payment.amount) > 0)) redirect("/finance?error=void");
+  }
+  const { error } = await supabase.from("invoices").update({ status }).eq("id", invoiceId);
+  if (error) redirect("/finance?error=update");
+  await supabase.from("activity_logs").insert({
+    actor_id: user.id, entity_type: "invoice", entity_id: invoiceId,
+    action: "invoice.status_changed", details: { status, invoice_number: invoice.invoice_number }
+  });
+  revalidatePath("/finance");
+}
