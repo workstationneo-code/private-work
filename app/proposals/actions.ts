@@ -55,7 +55,7 @@ export async function updateProposalDetailsAction(id: string, formData: FormData
  const snapshot={title,proposal_url:proposal_url||null,github_url:github_url||null,preview_url:preview_url||null,final_url:final_url||null,quoted_amount,currency,expires_at};
  const {error}=await supabase.from("proposals").update({
    title,proposal_url:proposal_url||null,github_url:github_url||null,preview_url:preview_url||null,
-   final_url:final_url||null,quoted_amount,currency,expires_at,quote_snapshot:snapshot
+   final_url:final_url||null,quoted_amount,currency,expires_at,quote_snapshot:snapshot,updated_at:new Date().toISOString()
  }).eq("id",id);
  if(error) redirect("/proposals?error=update");
  const {data:latest}=await supabase.from("proposal_versions").select("version_number").eq("proposal_id",id).order("version_number",{ascending:false}).limit(1).maybeSingle();
