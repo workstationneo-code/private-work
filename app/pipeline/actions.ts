@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 const stages = ["new", "qualified", "proposal", "negotiation", "won", "lost"];
-const currencies = ["EGP", "USD", "EUR", "SAR", "AED"];
+const currencies = ["EGP", "USD", "EUR", "GBP", "SAR", "AED", "SYP"];
 
 async function member() {
   const supabase = await createClient();
