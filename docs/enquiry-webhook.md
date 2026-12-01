@@ -71,7 +71,7 @@ Server-side forwarding code is now in place for the following proposal enquiry f
 
 Each source keeps its existing local submission/notification flow and forwards a copy to the central Clientflow inbox from server-side code. The shared secret is never exposed to browser code.
 
-Configure this variable in the **SAT proposal site's Vercel Production environment**:
+Configure this variable in the **Production environment of each source Vercel project** (SAT proposal, Mohamed Ismail and Maximo Gold):
 
 - `CLIENTFLOW_WEBHOOK_SECRET`: exactly the same random secret as Clientflow's `ENQUIRY_WEBHOOK_SECRET`.
 
@@ -79,7 +79,7 @@ Optional override:
 
 - `CLIENTFLOW_WEBHOOK_URL`: defaults to `https://clientflow-crm-workstationneo-5718.vercel.app/api/enquiries`.
 
-After setting the source variable, redeploy the SAT proposal site's Production deployment. The local enquiry remains stored even if central sync is not yet configured; failed sync is logged server-side and does not lose the original submission.
+After setting the source variable, redeploy each affected site's Production deployment. The local enquiry remains stored even if central sync is not yet configured; failed sync is logged server-side and does not lose the original submission.
 
 ### Integration status
 
