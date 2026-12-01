@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createInvoiceAction, recordInvoicePaymentAction } from "./actions";
+import { createInvoiceAction, recordInvoicePaymentAction, updateInvoiceStatusAction } from "./actions";
 import { ArrowLeft, Banknote, FileText, Plus, ReceiptText } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -49,8 +49,8 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
     const paid=paidByInvoice.get(invoice.id)??0; const balance=Math.max(0,Number(invoice.total)-paid);
     const history=(payments??[]).filter(p=>p.invoice_id===invoice.id);
     return <article key={invoice.id} className="cf-invoice-card">
-     <div className="cf-invoice-head"><div><span className="cf-module-kicker">{invoice.invoice_number}</span><h2>{clientNames.get(invoice.client_id)||"Client"}</h2><p>Issued {invoice.issued_at||"Not issued"}{invoice.due_at?" · Due "+invoice.due_at:""}</p></div><span className={"cf-invoice-status "+invoice.status}>{invoice.status.replace("_"," ")}</span></div>
-     <div className="cf-invoice-totals"><div><span>Total</span><b>{money(Number(invoice.total),invoice.currency_code)}</b></div><div><span>Paid</span><b>{money(paid,invoice.currency_code)}</b></div><div><span>Balance</span><b>{money(balance,invoice.currency_code)}</b></div></div>
+     <div className="cf-invoice-head"><div><span className="cf-module-kicker">{invoice.invoice_number}</span><h2>{clientNames.get(invoice.client_id)||"Client"}</h2><p>Issued {invoice.issued_at||"Not issued"}{invoice.due_at?" · Due "+invoice.due_at:""}</p></div><span className={"cf-invoice-status "+statusLabel}>{statusLabel.replace("_"," ")}</span></div>
+     {invoice.status==="draft"&&<form action={updateInvoiceStatusAction.bind(null,invoice.id)} className="cf-invoice-issue"><input type="hidden" name="status" value="sent"/><button className="cf-button cf-button-secondary">Mark as sent</button></form>}\n     <div className="cf-invoice-totals"><div><span>Total</span><b>{money(Number(invoice.total),invoice.currency_code)}</b></div><div><span>Paid</span><b>{money(paid,invoice.currency_code)}</b></div><div><span>Balance</span><b>{money(balance,invoice.currency_code)}</b></div></div>
      {invoice.status!=="paid"&&invoice.status!=="void"&&balance>0&&<details className="cf-invoice-payment"><summary>Record a payment</summary><form action={recordInvoicePaymentAction.bind(null,invoice.id)} className="cf-invoice-payment-form">
       <label>Amount<input name="amount" type="number" min="0.01" max={balance} step="0.01" required placeholder={balance.toFixed(2)}/></label>
       <label>Method<select name="method" defaultValue="bank_transfer"><option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="card">Card (record only)</option><option value="other">Other</option></select></label>
