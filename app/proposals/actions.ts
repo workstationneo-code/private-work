@@ -14,7 +14,7 @@ export async function createProposalAction(formData:FormData){
  const snapshot={title,proposal_url:proposal_url||null,github_url:github_url||null,preview_url:preview_url||null,quoted_amount,currency};
  const {data:proposal,error}=await supabase.from("proposals").insert({client_id,title,proposal_url:proposal_url||null,github_url:github_url||null,preview_url:preview_url||null,quoted_amount,currency,quote_snapshot:snapshot,created_by:user.id}).select("id").single();
  if(error||!proposal) redirect("/proposals?error=save");
- await supabase.from("proposal_versions").insert({proposal_id:proposal.id,version_number:1,content:snapshot,quoted_amount,currency,created_by:user.id});
+ const {error:versionError}=await supabase.from("proposal_versions").insert({proposal_id:proposal.id,version_number:1,content:snapshot,quoted_amount,currency,created_by:user.id});\n if(versionError){await supabase.from("proposals").delete().eq("id",proposal.id);redirect("/proposals?error=version");}
  await supabase.from("activity_logs").insert({actor_id:user.id,entity_type:"proposal",entity_id:proposal.id,action:"proposal.created"});
  revalidatePath("/proposals"); revalidatePath("/clients/"+client_id); redirect("/proposals");
 }
