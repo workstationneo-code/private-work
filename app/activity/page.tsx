@@ -20,7 +20,14 @@ const labels: Record<string,string> = {
   "communication.logged":"Client conversation recorded",
   "sales_deal.created":"Sales opportunity created",
   "sales_deal.stage_changed":"Sales opportunity moved",
-  "proposal.version_created":"Proposal version saved"
+  "proposal.version_created":"Proposal version saved",
+  "task.created":"Task created",
+  "task.status_changed":"Task status changed",
+  "invoice.created":"Invoice created",
+  "invoice.status_changed":"Invoice status changed",
+  "invoice.payment_recorded":"Invoice payment recorded",
+  "service_package.created":"Service package created",
+  "service_package.updated":"Service package updated"
 };
 
 export default async function ActivityPage() {
