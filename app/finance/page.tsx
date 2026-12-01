@@ -13,12 +13,12 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
  const params=await searchParams;
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser(); if(!user) redirect("/login");
- const [{data:invoices,error},{data:clients},{data:payments}]=await Promise.all([
+ const [{data:invoices,error},{data:clients},{data:payments},{data:workspace}]=await Promise.all([
   supabase.from("invoices").select("id,client_id,invoice_number,currency_code,subtotal,tax_amount,total,status,issued_at,due_at,created_at").order("created_at",{ascending:false}).limit(200),
   supabase.from("clients").select("id,display_name").order("display_name"),
   supabase.from("invoice_payments").select("id,invoice_id,amount,method,reference,paid_at").order("paid_at",{ascending:false}).limit(1000)
  ]);
- const clientNames=new Map((clients??[]).map(c=>[c.id,c.display_name]));
+ const workspaceSettings=(workspace?.settings??{}) as {modules?:Record<string,boolean>};\n if(!workspaceSettings.modules?.finance) redirect("/settings?module=finance-disabled");\n const clientNames=new Map((clients??[]).map(c=>[c.id,c.display_name]));
  const paidByInvoice=new Map<string,number>();
  for(const payment of payments??[]) paidByInvoice.set(payment.invoice_id,(paidByInvoice.get(payment.invoice_id)??0)+Number(payment.amount));
  const list=(invoices??[]) as Invoice[];
