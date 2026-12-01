@@ -64,7 +64,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <div className="rounded-xl border border-dashed border-slate-200 px-4 py-3"><span className="text-sm font-medium text-slate-600">Automations</span><p className="mt-1 text-xs text-slate-400">Reserved for a later release; no background actions run today.</p></div>
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-            <p className="text-xs text-slate-400">AI, tasks, finance and automations remain off unless you turn them on.</p>
+            <p className="text-xs text-slate-400">Tasks and finance can be enabled here. AI and automations remain unavailable until configured.</p>
             <button type="submit" className="rounded-xl bg-[#a96143] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#914e35]">Save settings</button>
           </div>
         </form>
