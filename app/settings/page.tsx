@@ -24,6 +24,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     modules?: Record<string,boolean>; locale?:string; timezone?:string; default_currency?:string
   };
   const modules = settings.modules ?? {};
+  const webhookReady = Boolean(process.env.ENQUIRY_WEBHOOK_SECRET && process.env.SUPABASE_SERVICE_ROLE_KEY);
   const optional = ["tasks","finance"];
   const core = ["clients","enquiries","proposals","follow_ups","communication","partner_chat","support"];
 
@@ -56,6 +57,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <div className="mt-5 flex justify-end"><button type="submit" className="rounded-xl bg-[#a96143] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#914e35]">Save regional preferences</button></div>
           <p className="mt-3 text-xs text-slate-400">Arabic enables right-to-left document direction and Arabic navigation labels. Individual module content is still being translated.</p>
         </form>
+        <section className="mb-5 rounded-2xl border border-[#e9e3da] bg-white p-5 shadow-sm">
+          <h2 className="mb-2 flex items-center gap-2 font-semibold"><ShieldCheck size={17}/> Proposal website intake</h2>
+          <p className={webhookReady ? "text-sm font-medium text-[#587457]" : "text-sm font-medium text-[#a96143]"}>{webhookReady ? "Central enquiry receiver is configured" : "Central enquiry receiver needs configuration"}</p>
+          <p className="mt-2 text-xs leading-6 text-slate-500">The server requires ENQUIRY_WEBHOOK_SECRET and SUPABASE_SERVICE_ROLE_KEY in the Clientflow Production environment. The SAT Math and Gabr Academy source websites also need CLIENTFLOW_WEBHOOK_SECRET set to the same shared value. Secrets must stay server-side.</p>
+        </section>
         <form action={saveModuleSettings} className="rounded-2xl border border-[#e9e3da] bg-white p-5 shadow-sm">
           <div className="mb-1 flex items-center gap-2 font-semibold"><ShieldCheck size={17}/> Module controls</div>
           <p className="mb-5 text-xs text-slate-500">Optional tools start disabled. Both partners share these workspace-wide settings.</p>
