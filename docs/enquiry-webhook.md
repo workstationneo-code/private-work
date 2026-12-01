@@ -60,3 +60,21 @@ Example body:
 3. Call the endpoint from the proposal website's server-side form handler after validation.
 4. Keep the source enquiry in its own site as needed; Clientflow is the shared central inbox.
 5. Verify the enquiry appears in Clientflow's Enquiry Inbox. Convert it to a client manually after review.
+
+## SAT Math proposal website integration
+
+The repository `workstationneo-code/sat-proposal-1` now includes a server-side forwarding route at `POST /api/clientflow-enquiry`. Its public enquiry form first stores the enquiry in the proposal site's existing Supabase table, then calls the Clientflow endpoint from the server. It does not expose the shared secret to the browser.
+
+Configure this variable in the **SAT proposal site's Vercel Production environment**:
+
+- `CLIENTFLOW_WEBHOOK_SECRET`: exactly the same random secret as Clientflow's `ENQUIRY_WEBHOOK_SECRET`.
+
+Optional override:
+
+- `CLIENTFLOW_WEBHOOK_URL`: defaults to `https://clientflow-crm-workstationneo-5718.vercel.app/api/enquiries`.
+
+After setting the source variable, redeploy the SAT proposal site's Production deployment. The local enquiry remains stored even if central sync is not yet configured; failed sync is logged server-side and does not lose the original submission.
+
+### Other proposal sites
+
+Gabr Academy, Mohamed Ismail and Maximo Gold are not connected by this change. Their repositories must each implement a server-side forwarder using the same pattern and must be configured with the shared secret in their own Production environment. Do not put the secret in client-side code or commit it to Git.
