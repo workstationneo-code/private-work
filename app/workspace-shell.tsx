@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  Activity, Bell, CalendarClock, ChevronRight,
+  Activity, Bell, CalendarClock, ChevronRight, ClipboardList, ReceiptText,
   FileText, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Settings2, Package,
   Users, Wallet, X, MessagesSquare
 } from "lucide-react";
@@ -22,7 +22,7 @@ const groups = [
     { href: "/proposals", label: "Proposals & websites", icon: FileText },
     { href: "/packages", label: "Service pricing", icon: Package },
   ]},
-  { label: "Team & service", items: [
+  { label: "Operations", items: [\n    { href: "/tasks", label: "Tasks", icon: ClipboardList, module: "tasks" },\n    { href: "/finance", label: "Finance & invoices", icon: ReceiptText, module: "finance" },\n  ]},\n  { label: "Team & service", items: [
     { href: "/partner-chat", label: "Partner chat", icon: MessageCircle },
     { href: "/support", label: "Customer support", icon: LifeBuoy },
     { href: "/activity", label: "Activity log", icon: Activity },
@@ -32,7 +32,7 @@ const groups = [
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);\n  const [modules, setModules] = useState<Record<string, boolean>>({ tasks: false, finance: false });\n  const searchParams = useSearchParams();\n  useEffect(() => {\n    let active = true;\n    const supabase = createClient();\n    supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle().then(({ data }) => {\n      if (active) { const settings = (data?.settings ?? {}) as { modules?: Record<string, boolean> }; setModules(settings.modules ?? {}); }\n    });\n    return () => { active = false; };\n  }, [pathname, searchParams.toString()]);
   const hidden = pathname === "/login" || pathname.startsWith("/setup-required") || pathname.startsWith("/auth/");
   if (hidden) return <>{children}</>;
 
@@ -46,7 +46,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       <nav className="cf-nav" aria-label="Main navigation">
         {groups.map(group => <section className="cf-nav-group" key={group.label}>
           <p className="cf-nav-label">{group.label}</p>
-          {group.items.map(item => {
+          {group.items.filter(item => !item.module || modules[item.module]).map(item => {
             const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(item.href + "/");
             const Icon = item.icon;
             return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className={active ? "cf-nav-link active" : "cf-nav-link"} aria-current={active ? "page" : undefined}>
