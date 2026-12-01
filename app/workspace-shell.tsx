@@ -114,7 +114,7 @@ export function WorkspaceShell({ children, locale = "en" }: { children: React.Re
       <header className="cf-topbar">
         <button className="cf-menu-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={20}/></button>
         <div className="cf-topbar-context"><span>VELTRIX</span><b>{label(groups.flatMap(g=>g.items).find(i => i.href === pathname || (i.href !== "/" && pathname.startsWith(i.href + "/")))?.label ?? (pathname === "/" ? "Dashboard" : "Workspace"))}</b></div>
-        <div className="cf-topbar-right"><span className="cf-secure-label"><i/> {locale === "ar" ? "مساحة خاصة" : "Private workspace"}</span><Link href="/notifications" aria-label="Open notifications" className="cf-topbar-icon"><Bell size={18}/></Link></div>
+        <div className="cf-topbar-right"><Link href="/search" className="cf-global-search"><Search size={15}/><span>{locale === "ar" ? "ابحث في مساحة العمل" : "Search your workspace"}</span><kbd>⌘ K</kbd></Link><Link href="/partner-chat" className="cf-topbar-icon" aria-label="Partner chat"><MessagesSquare size={18}/></Link><span className="cf-secure-label"><i/> {locale === "ar" ? "مساحة خاصة" : "Private workspace"}</span><Link href="/notifications" aria-label="Open notifications" className="cf-topbar-icon"><Bell size={18}/></Link></div>
       </header>
       <div className="cf-page">{children}</div>
     </div>
