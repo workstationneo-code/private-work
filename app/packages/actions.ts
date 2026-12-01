@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-const currencies = ["EGP", "USD", "EUR", "SAR", "AED"];
+const currencies = ["EGP", "USD", "EUR", "GBP", "SAR", "AED", "SYP"];
 const categories = ["website", "marketing", "care", "custom"];
 
 async function member() {
