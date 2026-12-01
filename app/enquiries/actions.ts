@@ -72,3 +72,12 @@ export async function convertEnquiryAction(id: string): Promise<{error?:string}|
   revalidatePath("/clients");
   redirect("/clients/" + client.id);
 }
+
+
+export async function updateEnquiryStatusFormAction(id: string, formData: FormData): Promise<void> {
+  await updateEnquiryStatusAction(id, formData);
+}
+
+export async function convertEnquiryFormAction(id: string): Promise<void> {
+  await convertEnquiryAction(id);
+}
