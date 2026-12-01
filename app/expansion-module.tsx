@@ -3,12 +3,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Plus, RefreshCw, Search, ExternalLink, FolderKanban, CircleCheck, Clock3, AlertCircle } from "lucide-react";
 
-type Field = { name:string; label:string; type?:"text"|"number"|"date"|"url"|"select"|"client"; required?:boolean; options?:string[]; placeholder?:string };
+type Field = { name:string; label:string; type?:"text"|"number"|"date"|"url"|"select"|"client"|"project"; required?:boolean; options?:string[]; placeholder?:string };
 type Props = { title:string; eyebrow:string; description:string; table:string; fields:Field[]; columns:string[]; select?:string; order?:string; helper?:string };
 export function ExpansionModule({title,eyebrow,description,table,fields,columns,select="*",order="created_at",helper}:Props) {
  const supabase=useMemo(()=>createClient(),[]);
  const [rows,setRows]=useState<Record<string,any>[]>([]);
- const [clients,setClients]=useState<{id:string;display_name:string}[]>([]);
+ const [clients,setClients]=useState<{id:string;display_name:string}[]>([]);\n const [projects,setProjects]=useState<{id:string;name:string}[]>([]);
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
@@ -20,7 +20,7 @@ export function ExpansionModule({title,eyebrow,description,table,fields,columns,
   setRows((data??[]) as Record<string,any>[]); setError(error?.message??"");
   setLoading(false);
  },[supabase,table,select,order]);
- useEffect(()=>{void load();if(fields.some(f=>f.type==="client")){supabase.from("clients").select("id,display_name").is("archived_at",null).order("display_name").then(({data})=>setClients(data??[]));}},[load,supabase,fields]);
+ useEffect(()=>{void load();if(fields.some(f=>f.type==="client")){supabase.from("clients").select("id,display_name").is("archived_at",null).order("display_name").then(({data})=>setClients(data??[]));}if(fields.some(f=>f.type==="project")){supabase.from("projects").select("id,name").order("created_at",{ascending:false}).then(({data})=>setProjects(data??[]));}},[load,supabase,fields]);
  async function submit(form:FormData){
   setBusy(true);setError("");setNotice("");
   const payload:Record<string,any>={};
@@ -47,7 +47,7 @@ export function ExpansionModule({title,eyebrow,description,table,fields,columns,
   </section>
   <section className="cf-module-panel cf-expansion-create"><div className="cf-module-panel-head"><div><span className="cf-module-kicker">Add to your workspace</span><h2><Plus size={17}/> Create a new record</h2><p>Keep the information here connected to your shared business workflow.</p></div></div>
    <form id="expansion-create-form" action={submit as any} className="cf-package-form">
-    {fields.map(f=><label key={f.name}>{f.label}{f.type==="select"?<select name={f.name} required={f.required} defaultValue=""><option value="">Select…</option>{(f.options??[]).map(o=><option key={o} value={o}>{o}</option>)}</select>:f.type==="client"?<select name={f.name} required={f.required} defaultValue=""><option value="">Choose a client…</option>{clients.map(c=><option key={c.id} value={c.id}>{c.display_name}</option>)}</select>:<input name={f.name} type={f.type??"text"} required={f.required} placeholder={f.placeholder??""}/>}</label>)}
+    {fields.map(f=><label key={f.name}>{f.label}{f.type==="select"?<select name={f.name} required={f.required} defaultValue=""><option value="">Select…</option>{(f.options??[]).map(o=><option key={o} value={o}>{o}</option>)}</select>:f.type==="client"?<select name={f.name} required={f.required} defaultValue=""><option value="">Choose a client…</option>{clients.map(c=><option key={c.id} value={c.id}>{c.display_name}</option>)}</select>:f.type==="project"?<select name={f.name} required={f.required} defaultValue=""><option value="">Choose a project…</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>:<input name={f.name} type={f.type??"text"} required={f.required} placeholder={f.placeholder??""}/>}</label>)}
     <button className="cf-module-primary" disabled={busy}>{busy?"Saving…":"Save record"}</button>
    </form>
   </section>
