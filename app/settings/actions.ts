@@ -74,12 +74,6 @@ export async function saveRegionalSettings(formData: FormData) {
   }).eq("id", true);
   if (error) redirect("/settings?error=regional");
 
-  const { cookies } = await import("next/headers");
-  const cookieStore = await cookies();
-  cookieStore.set("clientflow_locale", locale, {
-    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
-    path: "/", maxAge: 60 * 60 * 24 * 365
-  });
   revalidatePath("/", "layout");
   redirect("/settings?saved=regional");
 }
