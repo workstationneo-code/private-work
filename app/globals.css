@@ -1,11 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root{--bg:#f6f7fb;--surface:#fff;--text:#202638;--muted:#8991a4;--line:#edf0f5;--blue:#5278e8;--blue-soft:#eef2ff;--sidebar:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:13px}
 button,input,select{font:inherit}
 button{cursor:pointer}
 .app-shell{display:flex;min-height:100vh;background:var(--bg)}
