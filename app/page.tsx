@@ -1,142 +1,127 @@
-"use client";
-
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays,
-  Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Command, CreditCard,
-  FileText, Filter, FolderKanban, Globe2, LayoutDashboard, LifeBuoy, Menu,
-  MessageCircle, MoreHorizontal, Plus, Search, Settings2, Sparkles, Users,
-  Wallet, X
+  Activity, ArrowRight, Bell, CalendarClock, CircleHelp, FileText,
+  LifeBuoy, MessageCircle, Plus, Users, Wallet
 } from "lucide-react";
 
-const nav = [
-  { label: "Workspace", items: [
-    { name: "Overview", icon: LayoutDashboard },
-    { name: "Clients", icon: Users, count: "24" },
-    { name: "Enquiries", icon: MessageCircle, count: "8" },
-    { name: "Proposals & websites", icon: Globe2 },
-    { name: "Packages & pricing", icon: CreditCard }
-  ]},
-  { label: "Manage", items: [
-    { name: "Communication", icon: MessageCircle },
-    { name: "Follow-ups", icon: CalendarDays, count: "5" },
-    { name: "Sales pipeline", icon: Activity },
-    { name: "Projects & delivery", icon: FolderKanban },
-    { name: "Customer support", icon: LifeBuoy }
-  ]},
-  { label: "Insights", items: [{ name: "Reports & analytics", icon: BriefcaseBusiness }] }
-];
+export const dynamic = "force-dynamic";
 
-const clients = [
-  { initials: "MA", name: "Mariam Adel", company: "Maison Studio", email: "mariam@maison.eg", service: "Website + Marketing", status: "Proposal sent", value: "EGP 42,000", color: "violet" },
-  { initials: "OK", name: "Omar Khaled", company: "Khaled Properties", email: "omar@khaled.co", service: "Corporate website", status: "Negotiation", value: "EGP 35,000", color: "blue" },
-  { initials: "NS", name: "Nour Samir", company: "Nour Wellness", email: "hello@nourwellness.com", service: "E-commerce", status: "Interested", value: "EGP 28,500", color: "orange" },
-  { initials: "YA", name: "Youssef Amin", company: "Amin Automotive", email: "youssef@amin.auto", service: "Website + Care plan", status: "New lead", value: "EGP 19,000", color: "green" }
-];
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("en-EG", {
+    day: "numeric", month: "short", year: "numeric",
+    timeZone: "Africa/Cairo"
+  }).format(new Date(value));
+}
 
-export default function Dashboard() {
-  const router = useRouter();
-  const [active, setActive] = useState("Overview");
-  const [collapsed, setCollapsed] = useState(false);
-  const [query, setQuery] = useState("");
-  const [showNew, setShowNew] = useState(false);
-  const [dark, setDark] = useState(false);
-  const filtered = clients.filter(c => (c.name + c.company + c.email).toLowerCase().includes(query.toLowerCase()));
+function formatMoney(value: number) {
+  return new Intl.NumberFormat("en-EG", {
+    style: "currency", currency: "EGP", maximumFractionDigits: 0
+  }).format(value);
+}
+
+export default async function Dashboard() {
+  const supabase = await createClient();
+  const [{ data: { user } }, profileResult] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase.from("profiles").select("display_name,preferred_language").maybeSingle()
+  ]);
+  if (!user) redirect("/login");
+
+  const [
+    clientsResult, enquiriesResult, followUpsResult, dealsResult,
+    supportResult, recentClientsResult, recentEnquiriesResult, recentFollowUpsResult
+  ] = await Promise.all([
+    supabase.from("clients").select("id", { count: "exact", head: true }).is("archived_at", null),
+    supabase.from("enquiries").select("id", { count: "exact", head: true }).in("status", ["new", "reviewing", "qualified"]),
+    supabase.from("follow_ups").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("sales_deals").select("amount,currency_code").not("stage", "in", '("won","lost")'),
+    supabase.from("support_tickets").select("id", { count: "exact", head: true }).in("status", ["open", "in_progress", "waiting"]),
+    supabase.from("clients").select("id,display_name,company_name,lifecycle_stage,created_at").is("archived_at", null).order("created_at", { ascending: false }).limit(5),
+    supabase.from("enquiries").select("id,contact_name,company_name,source_name,status,received_at").order("received_at", { ascending: false }).limit(5),
+    supabase.from("follow_ups").select("id,title,due_at,priority,status").eq("status", "pending").order("due_at", { ascending: true }).limit(5)
+  ]);
+
+  const displayName = profileResult.data?.display_name || user.user_metadata?.display_name || user.email?.split("@")[0] || "Partner";
+  const pipelineEGP = (dealsResult.data ?? []).filter((deal) => deal.currency_code === "EGP").reduce((sum, deal) => sum + Number(deal.amount || 0), 0);
+  const hasDataError = [clientsResult, enquiriesResult, followUpsResult, dealsResult, supportResult, recentClientsResult, recentEnquiriesResult, recentFollowUpsResult].some((result) => result.error);
 
   return (
-    <main className={dark ? "app-shell dark" : "app-shell"}>
-      <aside className={collapsed ? "sidebar collapsed" : "sidebar"}>
-        <div className="brand-row">
-          <div className="brand-mark">c</div>
-          {!collapsed && <div className="brand-name">clientflow<span>.</span><small>PRIVATE WORKSPACE</small></div>}
-          <button className="icon-button collapse-button" onClick={() => setCollapsed(!collapsed)} aria-label="Toggle sidebar"><ChevronLeft size={17}/></button>
-        </div>
-        <button className="workspace-switch">
-          <div className="workspace-avatar">CW</div>
-          {!collapsed && <><span><b>Clientflow Workspace</b><small>Omar & Beshoy</small></span><ChevronDown size={15}/></>}
-        </button>
-        <div className="nav-scroll">
-          {nav.map(group => <div className="nav-group" key={group.label}>
-            {!collapsed && <div className="nav-label">{group.label}</div>}
-            {group.items.map(item => {
-              const Icon = item.icon;
-              return <button key={item.name} title={collapsed ? item.name : undefined} className={active === item.name ? "nav-item active" : "nav-item"} onClick={() => item.name === "Clients" ? router.push("/clients") : item.name === "Enquiries" ? router.push("/enquiries") : item.name === "Follow-ups" ? router.push("/follow-ups") : setActive(item.name)}>
-                <Icon size={18}/>{!collapsed && <><span>{item.name}</span>{item.count && <em>{item.count}</em>}</>}
-              </button>;
-            })}
-          </div>)}
-        </div>
-        <div className="sidebar-bottom">
-          <button className="nav-item" onClick={() => setDark(!dark)}><Settings2 size={18}/>{!collapsed && <span>{dark ? "Light appearance" : "Appearance"}</span>}</button>
-          <div className="profile-card">
-            <div className="profile-avatar">O</div>
-            {!collapsed && <div className="profile-copy"><b>Omar</b><small>Workspace admin</small></div>}
-            {!collapsed && <MoreHorizontal size={18} className="muted-icon"/>}
+    <main className="min-h-screen bg-[#f6f7fb] px-5 py-8 text-[#202638] md:px-10">
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-9 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-slate-400">Clientflow / Private workspace</div>
+            <h1 className="text-3xl font-bold tracking-tight">Good morning, {displayName}</h1>
+            <p className="mt-2 text-sm text-slate-500">Your shared business overview with Beshoy.</p>
           </div>
-        </div>
-      </aside>
-
-      <section className="main-area">
-        <header className="topbar">
-          <div className="breadcrumb"><span>Workspace</span><ChevronRight size={14}/><b>{active}</b></div>
-          <div className="top-actions">
-            <label className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search anything..."/><kbd>⌘ K</kbd></label>
-            <button className="icon-button notification-button" aria-label="Notifications"><Bell size={18}/><i/></button>
-            <button className="help-button"><CircleHelp size={17}/><span>Help</span></button>
-            <div className="top-avatar">O</div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/clients" className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white"><Plus size={16}/> New client</Link>
+            <Link href="/enquiries" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600"><MessageCircle size={16}/> Inbox</Link>
           </div>
         </header>
 
-        <div className="page-content">
-          <div className="welcome-row">
-            <div><div className="eyebrow"><span className="live-dot"/> MONDAY, NOVEMBER 30, 2026</div><h1>Good morning, Omar <span>✦</span></h1><p>Here’s what’s happening with your business today.</p></div>
-            <button className="primary-button" onClick={() => router.push("/clients")}><Plus size={17}/> New client</button>
+        {hasDataError && <div role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Some dashboard data is unavailable until all Clientflow database migrations have been applied.</div>}
+
+        <section className="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Metric icon={<Users size={18}/>} label="Active clients" value={clientsResult.count ?? 0} href="/clients" detail="Shared client directory"/>
+          <Metric icon={<MessageCircle size={18}/>} label="Open enquiries" value={enquiriesResult.count ?? 0} href="/enquiries" detail="Waiting for review"/>
+          <Metric icon={<CalendarClock size={18}/>} label="Pending follow-ups" value={followUpsResult.count ?? 0} href="/follow-ups" detail="Next client touchpoints"/>
+          <Metric icon={<LifeBuoy size={18}/>} label="Open support tickets" value={supportResult.count ?? 0} href="/support" detail="Customer support queue"/>
+        </section>
+
+        <section className="mb-7 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex items-start justify-between gap-4">
+              <div><h2 className="font-semibold">Sales pipeline</h2><p className="mt-1 text-sm text-slate-500">Open deal value recorded in EGP</p></div>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-50 text-indigo-600"><Wallet size={19}/></span>
+            </div>
+            <div className="mt-5 text-3xl font-bold tracking-tight">{formatMoney(pipelineEGP)}</div>
+            <p className="mt-2 text-xs text-slate-400">Other currencies are kept separate and are not converted into EGP.</p>
+            <Link href="/pipeline" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600">Open pipeline <ArrowRight size={15}/></Link>
           </div>
-
-          <div className="stats-grid">
-            <Stat title="Total clients" value="248" change="+12.8%" note="vs. last month" icon={<Users size={18}/>} trend="up"/>
-            <Stat title="Active enquiries" value="36" change="+8.2%" note="vs. last month" icon={<MessageCircle size={18}/>} trend="up"/>
-            <Stat title="Pipeline value" value="EGP 486K" change="+16.4%" note="vs. last month" icon={<Wallet size={18}/>} trend="up"/>
-            <Stat title="Revenue this month" value="EGP 128K" change="-2.4%" note="vs. last month" icon={<Activity size={18}/>} trend="down"/>
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex items-start gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-50 text-amber-600"><Activity size={19}/></span><div><h2 className="font-semibold">Workspace health</h2><p className="mt-1 text-sm text-slate-500">Live connection status</p></div></div>
+            <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-emerald-700"><span className="h-2 w-2 rounded-full bg-emerald-500"/> Signed in securely</div>
+            <p className="mt-2 text-xs text-slate-400">You and Beshoy share the same workspace permissions.</p>
+            <Link href="/settings" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600">Workspace settings <ArrowRight size={15}/></Link>
           </div>
+        </section>
 
-          <div className="content-grid">
-            <section className="panel pipeline-panel">
-              <div className="panel-heading"><div><h2>Sales overview</h2><p>Your business performance at a glance</p></div><button className="select-button">Last 30 days <ChevronDown size={14}/></button></div>
-              <div className="chart-summary"><div><strong>EGP 128,450</strong><span className="positive"><ArrowUpRight size={14}/> 12.6%</span><small>Total revenue</small></div><div className="chart-legend"><span><i className="legend-blue"/> Revenue</span><span><i className="legend-pale"/> Target</span></div></div>
-              <div className="chart-area"><div className="chart-y"><span>150k</span><span>100k</span><span>50k</span><span>0</span></div><div className="chart-plot"><div className="gridline g1"/><div className="gridline g2"/><div className="gridline g3"/><div className="gridline g4"/><svg viewBox="0 0 660 190" preserveAspectRatio="none" role="img" aria-label="Revenue trend chart"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#5278e8" stopOpacity=".22"/><stop offset="100%" stopColor="#5278e8" stopOpacity="0"/></linearGradient></defs><path d="M0 148 C35 142 40 119 82 128 S132 105 165 115 S220 84 248 99 S300 71 330 87 S382 54 412 68 S470 44 495 57 S550 30 578 46 S625 22 660 18 L660 190 L0 190Z" fill="url(#fill)"/><path d="M0 148 C35 142 40 119 82 128 S132 105 165 115 S220 84 248 99 S300 71 330 87 S382 54 412 68 S470 44 495 57 S550 30 578 46 S625 22 660 18" fill="none" stroke="#5278e8" strokeWidth="3" strokeLinecap="round"/></svg><div className="chart-x"><span>Nov 01</span><span>Nov 06</span><span>Nov 11</span><span>Nov 16</span><span>Nov 21</span><span>Nov 26</span><span>Nov 30</span></div></div></div>
-            </section>
-            <section className="panel activity-panel">
-              <div className="panel-heading"><div><h2>Today’s focus</h2><p>Keep your momentum going</p></div><button className="more-button"><MoreHorizontal size={19}/></button></div>
-              <div className="focus-list">
-                <Focus color="blue" title="Follow up with Maison Studio" sub="Proposal sent · 10:30 AM" tag="High"/>
-                <Focus color="orange" title="Review new website enquiry" sub="From SAT Proposal · 11:00 AM" tag="New"/>
-                <Focus color="purple" title="Send project update" sub="Khaled Properties · 2:00 PM" tag="Due"/>
-              </div>
-              <button className="text-link" onClick={() => setActive("Follow-ups")}>View all follow-ups <ArrowUpRight size={15}/></button>
-            </section>
-          </div>
+        <section className="grid gap-4 lg:grid-cols-3">
+          <DataPanel title="Recent clients" icon={<Users size={17}/>} href="/clients" empty="New clients will appear here.">
+            {(recentClientsResult.data ?? []).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 border-b border-slate-100 py-3 last:border-0"><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-700">{item.display_name}</p><p className="mt-1 truncate text-xs text-slate-400">{item.company_name || "Individual client"}</p></div><span className="shrink-0 text-[11px] capitalize text-slate-500">{item.lifecycle_stage}</span></div>)}
+          </DataPanel>
+          <DataPanel title="Latest enquiries" icon={<MessageCircle size={17}/>} href="/enquiries" empty="Connected website enquiries will appear here.">
+            {(recentEnquiriesResult.data ?? []).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 border-b border-slate-100 py-3 last:border-0"><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-700">{item.contact_name || item.company_name || "Unnamed enquiry"}</p><p className="mt-1 truncate text-xs text-slate-400">{item.source_name}</p></div><span className="shrink-0 text-[11px] capitalize text-indigo-600">{item.status}</span></div>)}
+          </DataPanel>
+          <DataPanel title="Upcoming follow-ups" icon={<CalendarClock size={17}/>} href="/follow-ups" empty="No pending follow-ups.">
+            {(recentFollowUpsResult.data ?? []).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 border-b border-slate-100 py-3 last:border-0"><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-700">{item.title}</p><p className="mt-1 text-xs text-slate-400">{formatDate(item.due_at)}</p></div><span className="shrink-0 text-[11px] capitalize text-slate-500">{item.priority}</span></div>)}
+          </DataPanel>
+        </section>
 
-          <section className="panel clients-panel">
-            <div className="panel-heading clients-heading"><div><h2>Recent clients</h2><p>Stay up to date with your latest relationships</p></div><div className="table-actions"><button className="select-button"><Filter size={14}/> Filter</button><button className="outline-button" onClick={() => router.push("/clients")}>View all clients <ArrowUpRight size={14}/></button></div></div>
-            <div className="table-wrap"><table><thead><tr><th>CLIENT</th><th>SERVICE</th><th>STATUS</th><th>DEAL VALUE</th><th/></tr></thead><tbody>
-              {filtered.map(c => <tr key={c.name}><td><div className="client-cell"><div className={"client-initials "+c.color}>{c.initials}</div><div><b>{c.name}</b><small>{c.company}</small></div></div></td><td>{c.service}</td><td><span className={"status "+c.status.toLowerCase().replaceAll(" ","-")}>{c.status}</span></td><td className="deal-value">{c.value}</td><td><button className="row-more"><MoreHorizontal size={18}/></button></td></tr>)}
-              {filtered.length === 0 && <tr><td colSpan={5} className="empty-row">No clients match your search.</td></tr>}
-            </tbody></table></div>
-          </section>
-          <footer className="footer"><span>© 2026 Clientflow CRM</span><span><i className="live-dot"/> All systems operational</span><span>Built for better business.</span></footer>
-        </div>
-      </section>
-
-      {showNew && <div className="modal-backdrop" onClick={() => setShowNew(false)}><div className="modal" onClick={e => e.stopPropagation()}><div className="modal-head"><div><h2>Add a new client</h2><p>Create a client record in your workspace.</p></div><button className="icon-button" onClick={() => setShowNew(false)}><X size={18}/></button></div><label>Client or business name<input placeholder="e.g. Maison Studio"/></label><label>Email address<input placeholder="name@company.com"/></label><label>Lead source<select defaultValue=""><option value="" disabled>Select a source</option><option>Website enquiry</option><option>WhatsApp</option><option>Referral</option><option>Manual entry</option></select></label><div className="modal-actions"><button className="outline-button" onClick={() => setShowNew(false)}>Cancel</button><button className="primary-button" onClick={() => setShowNew(false)}><Check size={16}/> Save client</button></div><small className="modal-note">Starter interface only — secure database saving will be connected in the next build phase.</small></div></div>}
+        <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+          <span>Clientflow CRM · Private partner workspace</span>
+          <span className="inline-flex items-center gap-2"><Bell size={13}/> Data updates when you refresh the dashboard</span>
+        </footer>
+      </div>
     </main>
   );
 }
 
-function Stat({ title, value, change, note, icon, trend }: { title: string; value: string; change: string; note: string; icon: React.ReactNode; trend: "up" | "down" }) {
-  return <div className="stat-card"><div className="stat-top"><span>{title}</span><div className="stat-icon">{icon}</div></div><div className="stat-value">{value}</div><div className="stat-foot"><span className={trend === "up" ? "positive" : "negative"}>{trend === "up" ? <ArrowUpRight size={14}/> : <ArrowDownRight size={14}/>} {change}</span><span>{note}</span></div></div>;
+function Metric({ icon, label, value, href, detail }: { icon: React.ReactNode; label: string; value: number; href: string; detail: string }) {
+  return <Link href={href} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <div className="flex items-center justify-between text-slate-400"><span className="text-sm font-medium">{label}</span><span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-600">{icon}</span></div>
+    <div className="mt-4 text-3xl font-bold tracking-tight text-slate-800">{value.toLocaleString("en-EG")}</div>
+    <p className="mt-1 text-xs text-slate-400">{detail}</p>
+  </Link>;
 }
-function Focus({ color, title, sub, tag }: { color: string; title: string; sub: string; tag: string }) {
-  return <div className="focus-item"><div className={"focus-icon "+color}><CalendarDays size={17}/></div><div className="focus-copy"><b>{title}</b><small>{sub}</small></div><span className={"focus-tag "+color}>{tag}</span></div>;
+
+function DataPanel({ title, icon, href, empty, children }: { title: string; icon: React.ReactNode; href: string; empty: string; children: React.ReactNode }) {
+  const hasChildren = Array.isArray(children) ? children.length > 0 : Boolean(children);
+  return <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="mb-2 flex items-center justify-between"><h2 className="flex items-center gap-2 font-semibold">{icon}{title}</h2><Link href={href} aria-label={"View " + title} className="text-slate-400 hover:text-indigo-600"><ArrowRight size={16}/></Link></div>
+    {hasChildren ? children : <p className="py-8 text-center text-sm text-slate-400">{empty}</p>}
+  </section>;
 }
