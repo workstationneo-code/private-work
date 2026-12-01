@@ -161,28 +161,38 @@ export function ClientActivity({ activity }: { activity: {id:string;actor_id:str
 }
 
 
-export function ClientCommunications({ clientId, entries }: { clientId:string; entries:{id:string;channel:string;direction:string;subject:string|null;message:string|null;sent_at:string|null;created_at:string}[] }) {
+export function ClientCommunications({ clientId, clientPhone, entries }: { clientId:string; clientPhone:string|null; entries:{id:string;channel:string;direction:string;subject:string|null;message:string|null;sent_at:string|null;created_at:string}[] }) {
   const [error,setError]=useState("");
+  const [message,setMessage]=useState("");
   const [pending,startTransition]=useTransition();
+  const digits=(clientPhone??"").replace(/[^\\d]/g,"");
+  const whatsappUrl=digits && message.trim() ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : "";
   function submit(formData:FormData) {
     setError("");
     startTransition(async()=>{
       const result=await addCommunicationLogAction(clientId,formData);
       if(result?.error) setError(result.error);
-      else { const form=document.getElementById("client-communication-form") as HTMLFormElement|null; form?.reset(); }
+      else {
+        const form=document.getElementById("client-communication-form") as HTMLFormElement|null;
+        form?.reset();
+        setMessage("");
+      }
     });
   }
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-base font-bold">Communication history</h2>
-      <p className="mt-1 text-xs text-slate-500">Record WhatsApp messages, emails, calls and meetings. Sending remains manual.</p>
+      <p className="mt-1 text-xs text-slate-500">Prepare a WhatsApp message, send it manually, then record it here. No automatic messages are sent.</p>
       <form id="client-communication-form" action={submit} className="mt-5 grid gap-3 md:grid-cols-2">
         <label className="flex flex-col gap-2 text-xs font-semibold text-slate-600">Channel<select name="channel" className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="phone">Phone call</option><option value="meeting">Meeting</option><option value="other">Other</option></select></label>
         <label className="flex flex-col gap-2 text-xs font-semibold text-slate-600">Direction<select name="direction" className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"><option value="outbound">Outgoing</option><option value="inbound">Incoming</option><option value="internal">Internal</option></select></label>
         <div className="md:col-span-2"><Field label="Subject (optional)" name="subject" defaultValue=""/></div>
-        <label className="flex flex-col gap-2 text-xs font-semibold text-slate-600 md:col-span-2">Message / call summary<textarea name="message" required maxLength={10000} rows={3} placeholder="What was discussed or sent?" className="w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"/></label>
-        {error && <p className="text-xs text-rose-600 md:col-span-2">{error}</p>}
-        <div><button disabled={pending} className="rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60">{pending?"Saving…":"Log communication"}</button></div>
+        <label className="flex flex-col gap-2 text-xs font-semibold text-slate-600 md:col-span-2">Message / call summary<textarea name="message" required maxLength={10000} rows={4} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Write a WhatsApp message or record what was discussed…" className="w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"/></label>
+        <div className="flex flex-wrap items-center gap-2 md:col-span-2">
+          {whatsappUrl ? <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-[#16865b] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#11764f]">Open WhatsApp <span aria-hidden="true">↗</span></a> : <span className="text-xs text-slate-400">{digits ? "Write a message to prepare its WhatsApp link." : "Add a client phone number to enable WhatsApp."}</span>}
+          <button disabled={pending} className="rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60">{pending?"Saving…":"Save communication record"}</button>
+        </div>
+        {error && <p role="alert" className="text-xs text-rose-600 md:col-span-2">{error}</p>}
       </form>
       <div className="mt-6 space-y-3">
         {entries.length===0 ? <p className="rounded-lg bg-slate-50 p-4 text-xs text-slate-500">No communications recorded yet.</p> : entries.map(entry=>(
