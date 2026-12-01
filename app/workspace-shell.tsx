@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Activity, Bell, CalendarClock, ChevronRight,
-  FileText, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Settings2,
+  FileText, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Settings2, Package,
   Users, Wallet, X, MessagesSquare
 } from "lucide-react";
 
@@ -20,6 +20,7 @@ const groups = [
   { label: "Sales & delivery", items: [
     { href: "/pipeline", label: "Sales pipeline", icon: Wallet },
     { href: "/proposals", label: "Proposals & websites", icon: FileText },
+    { href: "/packages", label: "Service pricing", icon: Package },
   ]},
   { label: "Team & service", items: [
     { href: "/partner-chat", label: "Partner chat", icon: MessageCircle },
