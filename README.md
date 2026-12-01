@@ -78,7 +78,7 @@ Clientflow exposes `POST /api/enquiries` for trusted proposal websites. It valid
 
 See [the enquiry webhook integration guide](docs/enquiry-webhook.md) for the request format and setup steps.
 
-The SAT proposal site at `https://sat-proposal-1.vercel.app/admin` is the first intended source. It is **not considered connected** until the source website is configured and a test enquiry is confirmed in Clientflow.
+The SAT Math and Gabr Academy proposal forms now include server-side forwarding code into Clientflow. They are **not considered connected** until the matching Production environment secrets are configured and test enquiries are confirmed in Clientflow. See `docs/enquiry-webhook.md` for setup. Mohamed Ismail and Maximo Gold still need integration from their active source repositories.
 
 ## Database migrations
 
