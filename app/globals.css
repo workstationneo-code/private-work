@@ -743,3 +743,43 @@ html[dir="rtl"] .cf-sidebar-bottom{direction:rtl}
 .cf-expansion-status.good{background:#edf3e9;color:#587457}.cf-expansion-status.warning{background:#f8ece8;color:#a65c49}
 @media(max-width:760px){.cf-expansion-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-expansion-stats article{min-height:112px}}
 @media(max-width:420px){.cf-expansion-stats{gap:7px}.cf-expansion-stats article{padding:11px}.cf-expansion-stats strong{font-size:20px}.cf-expansion-records{padding:14px}}
+
+
+/* Project delivery workspace */
+.cf-project-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.55fr);gap:13px;align-items:start}
+.cf-project-list,.cf-project-main{min-width:0}
+.cf-project-list>header,.cf-project-milestones>header,.cf-project-create>header{display:flex;align-items:center;justify-content:space-between}
+.cf-project-list>header h2,.cf-project-milestones h2,.cf-project-create h2{margin:0;color:#464137;font:750 15px Manrope,sans-serif}
+.cf-project-list>header p,.cf-project-milestones header p,.cf-project-create header p{margin:4px 0 0;color:#999184;font-size:10px}
+.cf-project-list-item{display:flex;width:100%;flex-direction:column;gap:7px;margin-top:8px;padding:13px;border:1px solid #eee9e0;border-radius:10px;background:#fff;text-align:left;cursor:pointer}
+.cf-project-list-item.selected{border-color:#cfa994;background:#fcf7f3;box-shadow:inset 3px 0 #ad6c50}
+.cf-project-list-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cf-project-list-top b{color:#49443b;font-size:11px}.cf-project-list-top i{padding:4px 7px;border-radius:20px;background:#f2eee7;color:#857b6d;font-size:8px;font-style:normal;text-transform:capitalize;white-space:nowrap}
+.cf-project-list-item>small{color:#999184;font-size:9px}.cf-project-list-item>small span{padding:0 4px}
+.cf-project-progress{display:block;width:100%;height:5px;overflow:hidden;border-radius:8px;background:#eee9e0}
+.cf-project-progress i{display:block;height:100%;border-radius:8px;background:#9b8067}
+.cf-project-main{display:grid;gap:12px}
+.cf-project-overview h2{margin:7px 0 3px;color:#403b33;font:750 21px Manrope,sans-serif;letter-spacing:-.5px}
+.cf-project-overview>p{margin:0;color:#91897c;font-size:11px}
+.cf-project-progress.large{height:8px;margin-top:19px}
+.cf-project-overview-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:10px;color:#8f877a;font-size:9px;text-transform:capitalize}
+.cf-project-overview-meta span{display:flex;align-items:center;gap:5px}
+.cf-project-milestone-count{display:grid;width:30px;height:30px;place-items:center;border-radius:9px;background:#f5eee8;color:#a96143;font-size:11px;font-weight:750}
+.cf-expansion-empty.compact{min-height:135px}
+.cf-milestone-list{display:grid;margin-top:10px}
+.cf-milestone{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0ece5}
+.cf-milestone-check{display:grid;width:27px;height:27px;flex:none;place-items:center;border:1px solid #e5ded3;border-radius:50%;background:#fff;color:#aaa193;cursor:pointer}
+.cf-milestone-check.checked{border-color:#d6e2d0;background:#edf3e9;color:#63805d}
+.cf-milestone-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.cf-milestone-copy b{overflow:hidden;color:#4b463d;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.cf-milestone-copy b.done{color:#999184;text-decoration:line-through}
+.cf-milestone-copy small{color:#a39b8e;font-size:9px}
+.cf-milestone-delete{display:grid;width:27px;height:27px;place-items:center;border:0;border-radius:7px;background:transparent;color:#aaa193;cursor:pointer}
+.cf-milestone-delete:hover{background:#f8ece8;color:#a65c49}
+.cf-milestone-form{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:8px;margin-top:15px}
+.cf-milestone-form input{min-width:0;height:37px;padding:0 10px;border:1px solid #e9e3d9;border-radius:8px;background:#fffefa;color:#49443b;font:10px "DM Sans",sans-serif}
+.cf-milestone-form button{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 12px;border:0;border-radius:8px;background:#a96143;color:white;font-size:10px;font-weight:700;cursor:pointer}
+.cf-project-create{margin-top:13px}
+.cf-project-create .cf-package-form{margin-top:15px}
+@media(max-width:850px){.cf-project-layout{grid-template-columns:1fr}.cf-project-list{order:2}.cf-project-main{order:1}}
+@media(max-width:520px){.cf-milestone-form{grid-template-columns:1fr 1fr}.cf-milestone-form input:first-child{grid-column:1/-1}.cf-milestone-form button{min-height:36px}.cf-project-list-item{padding:11px}}
