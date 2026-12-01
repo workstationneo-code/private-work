@@ -43,3 +43,12 @@ export async function updateFollowUpStatusAction(id:string, formData:FormData):P
   await supabase.from("activity_logs").insert({actor_id:user.id,entity_type:"follow_up",entity_id:id,action:"follow_up.status_changed",details:{status}});
   revalidatePath("/follow-ups");
 }
+
+
+export async function createFollowUpFormAction(formData: FormData): Promise<void> {
+  await createFollowUpAction(formData);
+}
+
+export async function updateFollowUpStatusFormAction(id: string, formData: FormData): Promise<void> {
+  await updateFollowUpStatusAction(id, formData);
+}
