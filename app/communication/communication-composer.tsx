@@ -30,7 +30,7 @@ export function CommunicationComposer({ clients }: { clients: ClientOption[] }) 
   }
   const whatsappUrl = useMemo(() => {
     const rawPhone = (selected?.phone ?? "").replace(/\D/g, "");
-    const phone = rawPhone.startsWith("0") ? "20" + rawPhone.slice(1) : rawPhone;
+    const phone = rawPhone.startsWith("00") ? rawPhone.slice(2) : rawPhone.startsWith("0") ? "20" + rawPhone.slice(1) : rawPhone;
     if (!phone) return "";
     return "https://wa.me/" + phone + (message.trim() ? "?text=" + encodeURIComponent(message.trim()) : "");
   }, [selected, message]);
