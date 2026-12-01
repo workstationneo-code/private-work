@@ -1,12 +1,12 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Plus, RefreshCw, Search, ExternalLink } from "lucide-react";
 
 type Field = { name:string; label:string; type?:"text"|"number"|"date"|"url"|"select"; required?:boolean; options?:string[]; placeholder?:string };
 type Props = { title:string; eyebrow:string; description:string; table:string; fields:Field[]; columns:string[]; select?:string; order?:string; helper?:string };
 export function ExpansionModule({title,eyebrow,description,table,fields,columns,select="*",order="created_at",helper}:Props) {
- const supabase=createClient();
+ const supabase=useMemo(()=>createClient(),[]);
  const [rows,setRows]=useState<Record<string,any>[]>([]);
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
