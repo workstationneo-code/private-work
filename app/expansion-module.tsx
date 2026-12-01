@@ -8,26 +8,41 @@ type Props = { title:string; eyebrow:string; description:string; table:string; f
 export function ExpansionModule({title,eyebrow,description,table,fields,columns,select="*",order="created_at",helper}:Props) {
  const supabase=useMemo(()=>createClient(),[]);
  const [rows,setRows]=useState<Record<string,any>[]>([]);
- const [clients,setClients]=useState<{id:string;display_name:string}[]>([]);\n const [projects,setProjects]=useState<{id:string;name:string}[]>([]);
+ const [clients,setClients]=useState<{id:string;display_name:string}[]>([]);
+ const [projects,setProjects]=useState<{id:string;name:string}[]>([]);
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const [notice,setNotice]=useState("");
  const [query,setQuery]=useState("");
+ const needsClients=fields.some(f=>f.type==="client");
+ const needsProjects=fields.some(f=>f.type==="project");
  const load=useCallback(async()=>{
-  setLoading(true);
-  const {data,error}=await supabase.from(table).select(select).order(order,{ascending:false}).limit(150);
-  setRows((data??[]) as Record<string,any>[]); setError(error?.message??"");
-  setLoading(false);
+  setLoading(true);setError("");
+  try {
+   const {data,error}=await supabase.from(table).select(select).order(order,{ascending:false}).limit(150);
+   if(error) throw error;
+   setRows((data??[]) as Record<string,any>[]);
+  } catch(err) { setError(err instanceof Error?err.message:"Could not load records."); }
+  finally { setLoading(false); }
  },[supabase,table,select,order]);
- useEffect(()=>{void load();if(fields.some(f=>f.type==="client")){supabase.from("clients").select("id,display_name").is("archived_at",null).order("display_name").then(({data})=>setClients(data??[]));}if(fields.some(f=>f.type==="project")){supabase.from("projects").select("id,name").order("created_at",{ascending:false}).then(({data})=>setProjects(data??[]));}},[load,supabase,fields]);
+ useEffect(()=>{
+  void load();
+  if(needsClients) void supabase.from("clients").select("id,display_name").is("archived_at",null).order("display_name").then(({data})=>setClients(data??[]));
+  if(needsProjects) void supabase.from("projects").select("id,name").order("created_at",{ascending:false}).then(({data})=>setProjects(data??[]));
+ },[load,supabase,needsClients,needsProjects]);
  async function submit(form:FormData){
   setBusy(true);setError("");setNotice("");
-  const payload:Record<string,any>={};
-  for(const f of fields){const value=String(form.get(f.name)??"").trim();if(value)payload[f.name]=f.type==="number"?Number(value):f.type==="datetime-local"?new Date(value).toISOString():value;}
-  const {error}=await supabase.from(table).insert(payload);
-  if(error)setError(error.message);else{setNotice("Saved to the shared workspace.");(document.getElementById("expansion-create-form") as HTMLFormElement|null)?.reset();await load();}
-  setBusy(false);
+  try {
+   const payload:Record<string,any>={};
+   for(const f of fields){const value=String(form.get(f.name)??"").trim();if(value)payload[f.name]=f.type==="number"?Number(value):f.type==="datetime-local"?new Date(value).toISOString():value;}
+   const {error}=await supabase.from(table).insert(payload);
+   if(error) throw error;
+   setNotice("Saved to the shared workspace.");
+   (document.getElementById("expansion-create-form") as HTMLFormElement|null)?.reset();
+   await load();
+  } catch(err) { setError(err instanceof Error?err.message:"Could not save this record."); }
+  finally { setBusy(false); }
  }
  const visible=rows.filter(row=>!query.trim()||columns.some(c=>String(row[c]??"").toLowerCase().includes(query.toLowerCase())));
  const active=rows.filter(r=>!["completed","archived","cancelled","inactive","lost"].includes(String(r.status??"").toLowerCase())).length;
