@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -39,7 +39,6 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [modules, setModules] = useState<Record<string, boolean>>({ tasks: false, finance: false });
-  const searchParams = useSearchParams();
   useEffect(() => {
     let active = true;
     const supabase = createClient();
@@ -47,7 +46,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       if (active) { const settings = (data?.settings ?? {}) as { modules?: Record<string, boolean> }; setModules(settings.modules ?? {}); }
     });
     return () => { active = false; };
-  }, [pathname, searchParams.toString()]);
+  }, [pathname]);
   const hidden = pathname === "/login" || pathname.startsWith("/setup-required") || pathname.startsWith("/auth/");
   if (hidden) return <>{children}</>;
 
