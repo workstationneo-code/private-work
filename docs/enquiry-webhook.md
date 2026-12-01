@@ -63,7 +63,13 @@ Example body:
 
 ## SAT Math proposal website integration
 
-The repository `workstationneo-code/sat-proposal-1` now includes a server-side forwarding route at `POST /api/clientflow-enquiry`. Both the Abdullah Khaled SAT Math form and the Gabr Academy SAT English form first store the enquiry in their existing Supabase tables, then call the Clientflow endpoint from the server. The shared secret is never exposed to browser code.
+Server-side forwarding code is now in place for the following proposal enquiry flows:
+
+- `workstationneo-code/sat-proposal-1`: Abdullah Khaled SAT Math and Gabr Academy SAT English (`/` and `/wael`).
+- `workstationneo-code/mohamed-ismail-proposal`: the Arabic website enquiry form, forwarded through `api/clientflow-enquiry.js`.
+- `workstationneo-code/maximo-gold-proposal`: package selection form, forwarded by the existing `api/package-selection.js` server function.
+
+Each source keeps its existing local submission/notification flow and forwards a copy to the central Clientflow inbox from server-side code. The shared secret is never exposed to browser code.
 
 Configure this variable in the **SAT proposal site's Vercel Production environment**:
 
@@ -75,6 +81,6 @@ Optional override:
 
 After setting the source variable, redeploy the SAT proposal site's Production deployment. The local enquiry remains stored even if central sync is not yet configured; failed sync is logged server-side and does not lose the original submission.
 
-### Other proposal sites
+### Integration status
 
-Mohamed Ismail and Maximo Gold are not connected yet. Their current GitHub repositories do not contain source files to update. Once their active source repositories are identified, each needs a server-side forwarder using the same pattern and the shared secret in its own Production environment. Do not put the secret in client-side code or commit it to Git.
+The four enquiry flows above are code-integrated, but none is considered live-connected until the Clientflow Production variables and each source site's Production `CLIENTFLOW_WEBHOOK_SECRET` are configured, all affected sites are redeployed, and a real test enquiry appears in Clientflow. Do not put secrets in client-side code or commit them to Git.
