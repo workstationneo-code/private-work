@@ -580,3 +580,9 @@ body{background:var(--cf-bg);color:var(--cf-ink)}
 .cf-followup-update select{height:36px;max-width:130px;padding:0 8px;border:1px solid #e8e2d8;border-radius:8px;background:#fffefa;color:#746e62;font-size:10px}
 @media(max-width:760px){.cf-communication-form,.cf-followup-form{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-communication-subject,.cf-communication-message,.cf-communication-footer,.cf-form-hint,.cf-followup-form-foot{grid-column:span 2}.cf-followup-description{grid-column:span 2}.cf-communication-footer{align-items:flex-start;flex-direction:column}.cf-followup-card{align-items:flex-start;flex-direction:column}.cf-followup-update{width:100%}.cf-followup-update select{max-width:none;flex:1}}
 @media(max-width:520px){.cf-module-heading-stat{width:100%}.cf-followup-stats{width:100%}.cf-followup-stats>div{flex:1}.cf-communication-form,.cf-followup-form{grid-template-columns:1fr}.cf-communication-subject,.cf-communication-message,.cf-communication-footer,.cf-form-hint,.cf-followup-description,.cf-followup-form-foot{grid-column:auto}.cf-followup-create,.cf-communication-history{padding:15px}.cf-communication-item{flex-wrap:wrap}.cf-communication-item>time{width:100%;padding-left:47px;text-align:left}.cf-followup-form-foot{align-items:flex-start;flex-direction:column}}
+
+.cf-deal-stage-form{display:flex;align-items:center;gap:5px;margin-top:11px;padding-top:9px;border-top:1px solid #f0ece5}
+.cf-deal-stage-form label{color:#a09a8e;font-size:9px}
+.cf-deal-stage-form select{min-width:0;flex:1;height:29px;padding:0 5px;border:1px solid #e8e2d8;border-radius:6px;background:#fffefa;color:#746e62;font-size:9px}
+.cf-deal-stage-form button{height:29px;padding:0 8px;border:0;border-radius:6px;background:#f5e9e2;color:#a96143;font-size:9px;font-weight:750}
+.cf-deal-stage-form button:hover{background:#eedbd0}
