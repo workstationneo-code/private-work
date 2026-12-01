@@ -586,3 +586,18 @@ body{background:var(--cf-bg);color:var(--cf-ink)}
 .cf-deal-stage-form select{min-width:0;flex:1;height:29px;padding:0 5px;border:1px solid #e8e2d8;border-radius:6px;background:#fffefa;color:#746e62;font-size:9px}
 .cf-deal-stage-form button{height:29px;padding:0 8px;border:0;border-radius:6px;background:#f5e9e2;color:#a96143;font-size:9px;font-weight:750}
 .cf-deal-stage-form button:hover{background:#eedbd0}
+
+.cf-proposal-controls{width:190px;flex:none;display:grid;gap:12px}
+.cf-proposal-edit{border-top:1px solid #f0ece5;padding-top:10px;color:#a96143}
+.cf-proposal-edit summary{cursor:pointer;font-size:10px;font-weight:750;list-style:none}
+.cf-proposal-edit summary::-webkit-details-marker{display:none}
+.cf-proposal-edit summary:after{content:"＋";float:right;color:#a96143}
+.cf-proposal-edit[open] summary:after{content:"−"}
+.cf-proposal-edit-form{display:grid;gap:8px;margin-top:12px}
+.cf-proposal-edit-form label{display:flex;flex-direction:column;gap:5px;color:#827b70;font-size:9px;font-weight:700}
+.cf-proposal-edit-form input,.cf-proposal-edit-form select{width:100%;min-width:0;height:34px;padding:0 8px;border:1px solid #e8e2d8;border-radius:7px;background:#fffefa;color:#4b483f;font-size:10px}
+.cf-proposal-edit-form .cf-module-primary{min-height:35px}
+.cf-proposal-version-list{display:grid;gap:5px;margin-top:12px;padding-top:10px;border-top:1px solid #f0ece5}
+.cf-proposal-version-list span{color:#938d81;font-size:9px}
+@media(max-width:700px){.cf-proposal-controls{width:100%;grid-template-columns:1fr}.cf-proposal-edit-form{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-proposal-edit-form .cf-module-primary{grid-column:1/-1}}
+@media(max-width:430px){.cf-proposal-edit-form{grid-template-columns:1fr}.cf-proposal-edit-form .cf-module-primary{grid-column:auto}}
