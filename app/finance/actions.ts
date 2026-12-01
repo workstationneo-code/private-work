@@ -78,7 +78,7 @@ export async function updateInvoiceStatusAction(invoiceId: string, formData: For
     const { data: payments, error } = await supabase.from("invoice_payments").select("amount").eq("invoice_id", invoiceId);
     if (error || (payments ?? []).some(payment => Number(payment.amount) > 0)) redirect("/finance?error=void");
   }
-  const { error } = await supabase.from("invoices").update({ status }).eq("id", invoiceId);
+  const { error } = await supabase.from("invoices").update({ status, updated_at: new Date().toISOString() }).eq("id", invoiceId);
   if (error) redirect("/finance?error=update");
   await supabase.from("activity_logs").insert({
     actor_id: user.id, entity_type: "invoice", entity_id: invoiceId,
