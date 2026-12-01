@@ -92,7 +92,7 @@ export async function POST(request: Request) {
   if (recipient.push_enabled && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
     webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@clientflow-crm.com", process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
     const subscriptions = Array.isArray(recipient.subscriptions) ? recipient.subscriptions : [];
-    const results = await Promise.allSettled(subscriptions.map((subscription) => webpush.sendNotification(subscription, JSON.stringify({ title, body, url: href }))));
+    const results = await Promise.allSettled(subscriptions.map((subscription) => webpush.sendNotification(subscription, JSON.stringify({ id: notification.id, title, body, url: href }))));
     outcomes.push(`push:${results.filter((result) => result.status === "fulfilled").length}/${subscriptions.length}`);
   }
   if (recipient.email_enabled) {
