@@ -102,3 +102,54 @@ button,a,input,select,textarea{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Clientflow warm minimal design system — flat colors, no gradients */
+:root{--bg:#f5f1e9;--surface:#fffdf8;--text:#292923;--muted:#817f75;--line:#e8e1d5;--blue:#a65f43;--blue-soft:#f4e9df;--sidebar:#fffdf8;--accent:#a65f43;--accent-soft:#f4e9df;--sage:#75836b}
+body{background:#f5f1e9;color:#292923;font-family:Arial,Helvetica,sans-serif}
+.app-shell,.auth-page{background:#f5f1e9;color:#292923}
+.sidebar,.topbar,.panel,.stat-card,.auth-card,.modal,.workspace-switch{background:#fffdf8;border-color:#e8e1d5;box-shadow:none}
+.sidebar{border-right:1px solid #e8e1d5}
+.brand-mark,.auth-mark{background:#a65f43;box-shadow:none}
+.brand-name span,.brand-period{color:#a65f43}
+.nav-item{color:#77756c}
+.nav-item:hover,.icon-button:hover,.more-button:hover,.row-more:hover{background:#f4efe6;color:#292923}
+.nav-item.active{background:#f4e9df;color:#98563d}
+.nav-item em{background:#f0ece4;color:#77756c}
+.workspace-avatar,.stat-icon,.focus-icon.blue{background:#f4e9df;color:#98563d}
+.primary-button,.auth-form button{background:#a65f43;box-shadow:none}
+.primary-button:hover,.auth-form button:hover{background:#8f4f38}
+.welcome-row h1,.panel-heading h2,.stat-value,.auth-card h1{color:#292923}
+.welcome-row p,.panel-heading p,.stat-foot,.auth-description{color:#817f75}
+.stat-card,.panel{border-radius:14px}
+.stat-card{min-height:120px}
+.content-grid{gap:18px}
+.status.proposal-sent,.status.new-lead,.focus-tag.blue{background:#f4e9df;color:#98563d}
+.status.interested,.focus-tag.purple{background:#edf0e8;color:#66765c}
+.status.negotiation,.focus-tag.orange{background:#f7eee1;color:#a87942}
+.text-link,.outline-button{color:#98563d}
+.outline-button:hover,.select-button:hover{background:#f7f2e9}
+.search-box{background:#faf7f0;border-color:#e8e1d5}
+.search-box input{color:#292923}
+.auth-card{border-radius:18px}
+.auth-form input,.modal input,.modal select{background:#fffdf8;border-color:#e4dccf;color:#292923}
+.auth-form input:focus,.modal input:focus,.modal select:focus{border-color:#b77b60;box-shadow:0 0 0 3px #a65f4314}
+table thead th{background:#faf7f0;color:#817f75;border-color:#e8e1d5}
+tbody td,.focus-item{border-color:#eee8de;color:#77756c}
+.client-cell b,.focus-copy b{color:#292923}
+.footer{color:#9a958a}
+.modal-backdrop{background:#29292366}
+@media(max-width:700px){
+ .sidebar{background:#fffdf8;border-right:1px solid #e8e1d5}
+ .topbar{background:#fffdf8}
+ .page-content{padding-top:24px}
+ .welcome-row h1{letter-spacing:-.5px}
+}
+.dark{--bg:#22231f;--surface:#2b2c26;--text:#f2eee5;--muted:#b5afa2;--line:#414139;--sidebar:#282923}
+.dark .topbar,.dark .panel,.dark .stat-card,.dark .workspace-switch,.dark .auth-card{background:#2b2c26;border-color:#414139}
+.dark .welcome-row h1,.dark .stat-value,.dark .panel-heading h2,.dark .chart-summary strong,.dark .client-cell b,.dark .focus-copy b{color:#f2eee5}
+.dark .nav-item.active{background:#49382f;color:#e5b59b}
+.dark .nav-item:hover{background:#36372f}
+.dark .search-box,.dark .select-button,.dark .outline-button,.dark .auth-form input{background:#33342d;border-color:#4a4b42;color:#f2eee5}
+.dark .auth-page{background:#22231f}
+.dark .modal{background:#2b2c26;color:#f2eee5}
