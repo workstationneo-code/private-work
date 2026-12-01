@@ -63,7 +63,7 @@ Example body:
 
 ## SAT Math proposal website integration
 
-The repository `workstationneo-code/sat-proposal-1` now includes a server-side forwarding route at `POST /api/clientflow-enquiry`. Its public enquiry form first stores the enquiry in the proposal site's existing Supabase table, then calls the Clientflow endpoint from the server. It does not expose the shared secret to the browser.
+The repository `workstationneo-code/sat-proposal-1` now includes a server-side forwarding route at `POST /api/clientflow-enquiry`. Both the Abdullah Khaled SAT Math form and the Gabr Academy SAT English form first store the enquiry in their existing Supabase tables, then call the Clientflow endpoint from the server. The shared secret is never exposed to browser code.
 
 Configure this variable in the **SAT proposal site's Vercel Production environment**:
 
@@ -77,4 +77,4 @@ After setting the source variable, redeploy the SAT proposal site's Production d
 
 ### Other proposal sites
 
-Gabr Academy, Mohamed Ismail and Maximo Gold are not connected by this change. Their repositories must each implement a server-side forwarder using the same pattern and must be configured with the shared secret in their own Production environment. Do not put the secret in client-side code or commit it to Git.
+Mohamed Ismail and Maximo Gold are not connected yet. Their current GitHub repositories do not contain source files to update. Once their active source repositories are identified, each needs a server-side forwarder using the same pattern and the shared secret in its own Production environment. Do not put the secret in client-side code or commit it to Git.
