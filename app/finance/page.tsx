@@ -26,7 +26,7 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
  for(const payment of payments??[]) paidByInvoice.set(payment.invoice_id,(paidByInvoice.get(payment.invoice_id)??0)+Number(payment.amount));
  const list=(invoices??[]) as Invoice[];
  const openInvoices=list.filter(i=>!["paid","void"].includes(i.status)).length;
- const paidCount=list.filter(i=>i.status==="paid").length;
+ const paidCount=list.filter(i=>i.status==="paid").length;\n const todayCairo=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  return <main className="cf-module-page"><div className="cf-module-wrap">
   <Link href="/" className="cf-module-back"><ArrowLeft size={15}/> Overview</Link>
   <header className="cf-module-heading"><div><span className="cf-module-kicker">Workspace / Internal records</span><h1>Finance & invoices</h1><p>Track quotes converted to invoices and manually record payments. No payment is collected here.</p></div><div className="cf-module-summary"><span>Open invoices</span><strong>{openInvoices}</strong><small>{paidCount} paid invoices</small></div></header>
@@ -50,7 +50,8 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
     const history=(payments??[]).filter(p=>p.invoice_id===invoice.id);
     return <article key={invoice.id} className="cf-invoice-card">
      <div className="cf-invoice-head"><div><span className="cf-module-kicker">{invoice.invoice_number}</span><h2>{clientNames.get(invoice.client_id)||"Client"}</h2><p>Issued {invoice.issued_at||"Not issued"}{invoice.due_at?" · Due "+invoice.due_at:""}</p></div><span className={"cf-invoice-status "+statusLabel}>{statusLabel.replace("_"," ")}</span></div>
-     {invoice.status==="draft"&&<form action={updateInvoiceStatusAction.bind(null,invoice.id)} className="cf-invoice-issue"><input type="hidden" name="status" value="sent"/><button className="cf-button cf-button-secondary">Mark as sent</button></form>}\n     <div className="cf-invoice-totals"><div><span>Total</span><b>{money(Number(invoice.total),invoice.currency_code)}</b></div><div><span>Paid</span><b>{money(paid,invoice.currency_code)}</b></div><div><span>Balance</span><b>{money(balance,invoice.currency_code)}</b></div></div>
+     {invoice.status==="draft"&&<form action={updateInvoiceStatusAction.bind(null,invoice.id)} className="cf-invoice-issue"><input type="hidden" name="status" value="sent"/><button className="cf-button cf-button-secondary">Mark as sent</button></form>}
+     <div className="cf-invoice-totals"><div><span>Total</span><b>{money(Number(invoice.total),invoice.currency_code)}</b></div><div><span>Paid</span><b>{money(paid,invoice.currency_code)}</b></div><div><span>Balance</span><b>{money(balance,invoice.currency_code)}</b></div></div>
      {invoice.status!=="paid"&&invoice.status!=="void"&&balance>0&&<details className="cf-invoice-payment"><summary>Record a payment</summary><form action={recordInvoicePaymentAction.bind(null,invoice.id)} className="cf-invoice-payment-form">
       <label>Amount<input name="amount" type="number" min="0.01" max={balance} step="0.01" required placeholder={balance.toFixed(2)}/></label>
       <label>Method<select name="method" defaultValue="bank_transfer"><option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="card">Card (record only)</option><option value="other">Other</option></select></label>
