@@ -58,7 +58,7 @@ export default async function Dashboard() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/clients" className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white"><Plus size={16}/> New client</Link>
-            <Link href="/enquiries" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600"><MessageCircle size={16}/> Inbox</Link>
+            <Link href="/enquiries" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600"><MessageCircle size={16}/> Inbox</Link>\n            <Link href="/proposals" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600"><FileText size={16}/> Proposals</Link>
           </div>
         </header>
 
