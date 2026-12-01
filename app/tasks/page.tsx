@@ -15,9 +15,12 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   if (!user) redirect("/login");
   const [{data:errorData,error},{data:clients},{data:workspace}] = await Promise.all([
     supabase.from("tasks").select("id,title,description,status,priority,due_at,client_id,created_at").order("due_at",{ascending:true,nullsFirst:false}).limit(300),
-    supabase.from("clients").select("id,display_name").order("display_name")
+    supabase.from("clients").select("id,display_name").order("display_name"),
+    supabase.from("workspace_settings").select("settings").eq("id",true).maybeSingle()
   ]);
-  const items = (errorData ?? []) as Task[];\n  const workspaceSettings = (workspace?.settings ?? {}) as { modules?: Record<string,boolean> };\n  if (!workspaceSettings.modules?.tasks) redirect("/settings?module=tasks-disabled");
+  const items = (errorData ?? []) as Task[];
+  const workspaceSettings = (workspace?.settings ?? {}) as { modules?: Record<string,boolean> };
+  if (!workspaceSettings.modules?.tasks) redirect("/settings?module=tasks-disabled");
   const visible = status ? items.filter(item=>item.status===status) : items;
   const clientNames = new Map((clients ?? []).map(c=>[c.id,c.display_name]));
   const openCount = items.filter(item=>!["done","cancelled"].includes(item.status)).length;
