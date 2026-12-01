@@ -28,6 +28,11 @@ export async function updateProposalStatusAction(id:string,formData:FormData){
  revalidatePath("/proposals"); revalidatePath("/clients/"+proposal.client_id); revalidatePath("/");
 }
 
+function isValidHttpUrl(value: string): boolean {
+ try { const url = new URL(value); return url.protocol === "http:" || url.protocol === "https:"; }
+ catch { return false; }
+}
+
 export async function updateProposalDetailsAction(id: string, formData: FormData) {
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
@@ -43,7 +48,7 @@ export async function updateProposalDetailsAction(id: string, formData: FormData
  const expires_at=String(formData.get("expires_at")??"")||null;
  const allowedCurrencies=["EGP","USD","EUR","SAR","AED"];
  if(!title||!allowedCurrencies.includes(currency)||
-    [proposal_url,github_url,preview_url,final_url].some(v=>v&&!/^https?:\\/\\//i.test(v))||
+    [proposal_url,github_url,preview_url,final_url].some(v=>v&&!isValidHttpUrl(v))||
     (quoted_amount!==null&&(!Number.isFinite(quoted_amount)||quoted_amount<0))) redirect("/proposals?error=invalid");
  const {data:current,error:readError}=await supabase.from("proposals").select("client_id").eq("id",id).maybeSingle();
  if(readError||!current) redirect("/proposals?error=update");
