@@ -24,7 +24,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     modules?: Record<string,boolean>; locale?:string; timezone?:string; default_currency?:string
   };
   const modules = settings.modules ?? {};
-  const optional = ["tasks","finance","ai","automations"];
+  const optional = ["tasks","finance"];
   const core = ["clients","enquiries","proposals","follow_ups","communication","partner_chat","support"];
 
   return <main className="min-h-screen bg-[#f7f5f0] px-5 py-8 text-[#292820] md:px-10">
@@ -58,6 +58,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <span className="text-sm font-medium text-slate-700">{moduleLabels[key]}</span>
               <input type="checkbox" name={key} defaultChecked={Boolean(modules[key])} className="h-4 w-4 accent-[#a96143]"/>
             </label>)}
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div className="rounded-xl border border-dashed border-slate-200 px-4 py-3"><span className="text-sm font-medium text-slate-600">AI assistance</span><p className="mt-1 text-xs text-slate-400">Kept off until a free, approved provider is configured.</p></div>
+            <div className="rounded-xl border border-dashed border-slate-200 px-4 py-3"><span className="text-sm font-medium text-slate-600">Automations</span><p className="mt-1 text-xs text-slate-400">Reserved for a later release; no background actions run today.</p></div>
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
             <p className="text-xs text-slate-400">AI, tasks, finance and automations remain off unless you turn them on.</p>
