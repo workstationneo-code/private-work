@@ -682,3 +682,14 @@ html[dir="rtl"] .cf-page{direction:rtl;text-align:inherit}
 html[dir="rtl"] .cf-nav-link i{right:auto;left:0}
 html[dir="rtl"] .cf-sidebar-bottom{direction:rtl}
 @media(max-width:900px){html[dir="rtl"] .cf-mobile-sidebar{right:0;left:auto;transform:translateX(105%)}html[dir="rtl"] .cf-mobile-sidebar.open{transform:translateX(0)}}
+
+
+/* Clientflow operating-system expansion */
+.cf-expansion-table{width:100%;overflow-x:auto;margin-top:16px}
+.cf-expansion-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;padding:14px 12px;border-top:1px solid var(--cf-line,#e9e4dc);align-items:center;font-size:13px;color:var(--cf-muted,#77736c);min-width:600px}
+.cf-expansion-row.header{border-top:0;color:var(--cf-muted,#77736c);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.cf-expansion-row span{overflow-wrap:anywhere}
+.cf-expansion-row a{display:inline-flex;align-items:center;gap:5px;color:var(--cf-accent,#a65f46);text-decoration:none;font-weight:650}
+.cf-package-form label select,.cf-package-form label input{width:100%;min-width:0}
+.cf-package-form button:disabled,.cf-directory-apply:disabled{opacity:.55;cursor:wait}
+@media(max-width:700px){.cf-expansion-row{grid-template-columns:repeat(2,minmax(130px,1fr));gap:9px}.cf-module-heading{align-items:flex-start;gap:14px;flex-wrap:wrap}}
