@@ -28,7 +28,6 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
  const openInvoices=list.filter(i=>!["paid","void"].includes(i.status)).length;
  const paidCount=list.filter(i=>i.status==="paid").length;
  const todayCairo=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
- const todayCairo=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  return <main className="cf-module-page"><div className="cf-module-wrap">
   <Link href="/" className="cf-module-back"><ArrowLeft size={15}/> Overview</Link>
   <header className="cf-module-heading"><div><span className="cf-module-kicker">Workspace / Internal records</span><h1>Finance & invoices</h1><p>Track quotes converted to invoices and manually record payments. No payment is collected here.</p></div><div className="cf-module-summary"><span>Open invoices</span><strong>{openInvoices}</strong><small>{paidCount} paid invoices</small></div></header>
