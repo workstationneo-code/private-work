@@ -25,7 +25,7 @@ export default async function Dashboard() {
   const supabase = await createClient();
   const [{ data: { user } }, profileResult] = await Promise.all([
     supabase.auth.getUser(),
-    supabase.from("profiles").select("display_name,preferred_language").maybeSingle()
+    supabase.from("profiles").select("display_name,preferred_language").eq("id", user?.id ?? "").maybeSingle()
   ]);
   if (!user) redirect("/login");
 
