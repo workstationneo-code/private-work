@@ -239,3 +239,18 @@ body{background:var(--cf-bg);color:var(--cf-ink)}
 .cf-page .hover\\:bg-slate-50:hover{background:#f7f4ed!important}
 @media(max-width:900px){.cf-sidebar{width:220px;flex-basis:220px}.cf-topbar{padding:0 20px}}
 @media(max-width:700px){.cf-sidebar{display:none}.cf-topbar{height:58px;padding:0 15px}.cf-menu-button{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--cf-line);border-radius:10px;background:#fffefa;color:#5e594f}.cf-topbar-context{margin-right:auto;margin-left:12px}.cf-secure-label{display:none}.cf-mobile-scrim{display:block;position:fixed;inset:0;z-index:29;border:0;background:#25231f66}.cf-mobile-sidebar{display:flex;position:fixed;z-index:30;inset:0 auto 0 0;width:min(290px,86vw);height:100dvh;overflow:auto;flex-direction:column;padding:25px 17px 15px;background:#fcfbf7;box-shadow:15px 0 45px #211e191a;transform:translateX(-105%);transition:transform .22s}.cf-mobile-sidebar.open{transform:translateX(0)}.cf-mobile-close{display:grid;place-items:center;align-self:flex-end;width:34px;height:34px;margin-bottom:5px;border:0;border-radius:9px;background:#f1eee7;color:#625d53}.cf-page main{padding-left:16px!important;padding-right:16px!important;padding-top:22px!important}.cf-page main>div{max-width:100%}}
+
+/* Consistent warm controls across every CRM module */
+.cf-page .bg-indigo-600{background-color:#b86f51!important}
+.cf-page .hover\\:bg-indigo-700:hover{background-color:#9f5d43!important}
+.cf-page .text-indigo-600,.cf-page .text-indigo-500{color:#a96143!important}
+.cf-page .border-indigo-400,.cf-page .focus\\:border-indigo-400:focus{border-color:#c58b70!important}
+.cf-page .bg-indigo-100{background:#f5e9e2!important}
+.cf-page .text-indigo-100{color:#f8eee8!important}
+.cf-page .bg-emerald-50{background:#edf1e9!important}
+.cf-page .text-emerald-700{color:#65775f!important}
+.cf-page .bg-rose-50{background:#f8eeeb!important}
+.cf-page input:focus,.cf-page textarea:focus,.cf-page select:focus{outline:none;border-color:#c58b70;box-shadow:0 0 0 3px #b86f5114}
+.cf-page button:disabled{cursor:not-allowed}
+.cf-page h1,.cf-page h2,.cf-page h3{letter-spacing:-.025em}
+@media(prefers-reduced-motion:reduce){.cf-mobile-sidebar{transition:none}.cf-nav-link{transition:none}}
