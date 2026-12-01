@@ -60,7 +60,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <section className="mb-5 rounded-2xl border border-[#e9e3da] bg-white p-5 shadow-sm">
           <h2 className="mb-2 flex items-center gap-2 font-semibold"><ShieldCheck size={17}/> Proposal website intake</h2>
           <p className={webhookReady ? "text-sm font-medium text-[#587457]" : "text-sm font-medium text-[#a96143]"}>{webhookReady ? "Central enquiry receiver is configured" : "Central enquiry receiver needs configuration"}</p>
-          <p className="mt-2 text-xs leading-6 text-slate-500">The server requires ENQUIRY_WEBHOOK_SECRET and SUPABASE_SERVICE_ROLE_KEY in the Clientflow Production environment. The SAT Math and Gabr Academy source websites also need CLIENTFLOW_WEBHOOK_SECRET set to the same shared value. Secrets must stay server-side.</p>
+          <p className="mt-2 text-xs leading-6 text-slate-500">The server requires ENQUIRY_WEBHOOK_SECRET and SUPABASE_SERVICE_ROLE_KEY in the Clientflow Production environment. Each source site (SAT Math, Gabr Academy, Mohamed Ismail and Maximo Gold) also needs CLIENTFLOW_WEBHOOK_SECRET set to the same shared value. Secrets must stay server-side.</p>
         </section>
         <form action={saveModuleSettings} className="rounded-2xl border border-[#e9e3da] bg-white p-5 shadow-sm">
           <div className="mb-1 flex items-center gap-2 font-semibold"><ShieldCheck size={17}/> Module controls</div>
