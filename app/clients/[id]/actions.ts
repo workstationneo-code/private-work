@@ -94,7 +94,7 @@ export async function addCommunicationLogAction(id: string, formData: FormData):
   if (!["outbound", "inbound", "internal"].includes(direction)) return { error: "Choose a valid communication direction." };
   if (!message || message.length > 10000) return { error: "Add a message or call summary (up to 10,000 characters)." };
   const { error } = await supabase.from("communication_logs").insert({
-    client_id: id, channel, direction, subject: subject || null, message, sent_at: new Date().toISOString(), created_by: user.id
+    client_id: id, channel, direction, subject: subject || null, message, sent_at: direction === "outbound" ? new Date().toISOString() : null, created_by: user.id
   });
   if (error) return { error: "Could not save this communication. Please try again." };
   await supabase.from("activity_logs").insert({ actor_id: user.id, entity_type: "client", entity_id: id, action: "client.communication_logged", details: { channel, direction } });
