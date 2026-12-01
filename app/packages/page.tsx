@@ -54,7 +54,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: Pro
           <div className="cf-package-card-top"><span className={"cf-package-category " + item.category}>{item.category}</span><span className={item.is_active ? "cf-package-active" : "cf-package-inactive"}>{item.is_active ? "Active" : "Archived"}</span></div>
           <h2>{item.name}</h2><p className="cf-package-description-text">{item.description || "No description added yet."}</p>
           <div className="cf-package-price">{money(Number(item.price), item.currency_code)}<small> Selling price</small></div>
-          <div className="cf-package-margin">{profit === null ? <span>Add an internal cost to calculate margin.</span> : <><span><BadgePercent size={13}/> {money(profit, item.currency_code)} gross profit</span><b>{margin?.toFixed(1)}% margin</b></>}</div>
+          <div className="cf-package-margin">{profit === null ? <span>Add an internal cost to calculate margin.</span> : <><span><BadgePercent size={13}/> {money(profit, item.currency_code)} gross profit</span><b className={profit < 0 ? "negative" : ""}>{margin?.toFixed(1)}% margin</b></>}</div>
           <details className="cf-package-edit"><summary>Edit package</summary>
             <form action={updatePackageAction.bind(null, item.id)} className="cf-package-form">
               <label>Package name<input name="name" required maxLength={140} defaultValue={item.name}/></label>
