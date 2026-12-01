@@ -11,9 +11,16 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const supabase = await createClient();
-  const { data } = await supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle();
-  const settings = (data?.settings ?? {}) as { locale?: string };
-  const locale = settings.locale === "ar" ? "ar" : "en";
+  let locale: "en" | "ar" = "en";
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    try {
+      const supabase = await createClient();
+      const { data } = await supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle();
+      const settings = (data?.settings ?? {}) as { locale?: string };
+      locale = settings.locale === "ar" ? "ar" : "en";
+    } catch {
+      // Keep the public setup/login shell available while the database is configured.
+    }
+  }
   return <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}><body><WorkspaceShell locale={locale}>{children}</WorkspaceShell></body></html>;
 }
