@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { WorkspaceShell } from "./workspace-shell";
-import { cookies } from "next/headers";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   applicationName: "Clientflow",
@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const cookieStore = await cookies();
-  const locale = cookieStore.get("clientflow_locale")?.value === "ar" ? "ar" : "en";
+  const supabase = await createClient();
+  const { data } = await supabase.from("workspace_settings").select("settings").eq("id", true).maybeSingle();
+  const settings = (data?.settings ?? {}) as { locale?: string };
+  const locale = settings.locale === "ar" ? "ar" : "en";
   return <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}><body><WorkspaceShell locale={locale}>{children}</WorkspaceShell></body></html>;
 }
