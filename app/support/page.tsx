@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { ArrowLeft, LifeBuoy, Plus } from "lucide-react";
 import { createSupportTicketAction, updateSupportTicketAction } from "./actions";
 export const dynamic = "force-dynamic";
-export default async function SupportPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {\n const params=await searchParams;
+export default async function SupportPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+ const params=await searchParams;
  const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser(); if(!user) redirect("/login");
  const [{data:tickets,error},{data:clients}]=await Promise.all([
   supabase.from("support_tickets").select("id,client_id,subject,category,status,priority,due_at,created_at").order("created_at",{ascending:false}).limit(200),
@@ -13,7 +14,8 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
  const clientNames=new Map((clients??[]).map(c=>[c.id,c.display_name]));
  return <main className="min-h-screen bg-[#f6f7fb] px-5 py-8 text-[#202638] md:px-10"><div className="mx-auto max-w-6xl"><Link href="/" className="mb-7 inline-flex items-center gap-2 text-sm text-slate-500"><ArrowLeft size={16}/> Overview</Link>
  <div className="mb-7"><div className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-slate-400">Customers / Service</div><h1 className="text-3xl font-bold">Customer support</h1><p className="mt-2 text-sm text-slate-500">Track questions, issues, revisions and maintenance requests.</p></div>
- {params.error && <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">The support ticket could not be saved or updated. Check the details and try again.</p>}\n <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5"><h2 className="mb-4 flex items-center gap-2 font-semibold"><Plus size={17}/> Create support ticket</h2><form action={createSupportTicketAction} className="grid gap-3 md:grid-cols-4">
+ {params.error && <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">The support ticket could not be saved or updated. Check the details and try again.</p>}
+ <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5"><h2 className="mb-4 flex items-center gap-2 font-semibold"><Plus size={17}/> Create support ticket</h2><form action={createSupportTicketAction} className="grid gap-3 md:grid-cols-4">
  <label className="text-xs font-semibold text-slate-600 md:col-span-2">Subject<input name="subject" required maxLength={180} className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal" placeholder="Describe the issue"/></label>
  <label className="text-xs font-semibold text-slate-600">Client<select name="client_id" defaultValue="" className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal"><option value="">No client linked</option>{(clients??[]).map(c=><option key={c.id} value={c.id}>{c.display_name}</option>)}</select></label>
  <label className="text-xs font-semibold text-slate-600">Priority<select name="priority" className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal"><option>normal</option><option>low</option><option>high</option><option>urgent</option></select></label>
