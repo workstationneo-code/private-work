@@ -1,34 +1,44 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ArrowLeft, Plus, TrendingUp } from "lucide-react";
+import { ArrowLeft, Plus, TrendingUp, BriefcaseBusiness } from "lucide-react";
 import { createDealAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function PipelinePage({searchParams}:{searchParams:Promise<{error?:string}>}) {
-  const params=await searchParams;
-  const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
-  if(!user) redirect("/login");
-  const [{data:deals,error},{data:clients}] = await Promise.all([
-    supabase.from("sales_deals").select("id,client_id,title,stage,amount,currency_code,probability,expected_close_date,created_at").order("created_at",{ascending:false}).limit(200),
-    supabase.from("clients").select("id,display_name").is("archived_at",null).order("display_name")
+const stages = ["new", "qualified", "proposal", "negotiation", "won", "lost"];
+const money = (value: number, currency = "EGP") => new Intl.NumberFormat("en-EG", { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
+
+export default async function PipelinePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const params = await searchParams;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const [{ data: deals, error }, { data: clients }] = await Promise.all([
+    supabase.from("sales_deals").select("id,client_id,title,stage,amount,currency_code,probability,expected_close_date,created_at").order("created_at", { ascending: false }).limit(200),
+    supabase.from("clients").select("id,display_name").is("archived_at", null).order("display_name")
   ]);
-  const clientNames=new Map((clients??[]).map(c=>[c.id,c.display_name]));
-  const total=(deals??[]).filter(d=>d.currency_code==="EGP"&&!["won","lost"].includes(d.stage)).reduce((sum,d)=>sum+Number(d.amount||0),0);
-  return <main className="min-h-screen bg-[#f6f7fb] px-5 py-8 text-[#202638] md:px-10"><div className="mx-auto max-w-6xl">
-    <Link href="/" className="mb-7 inline-flex items-center gap-2 text-sm text-slate-500"><ArrowLeft size={16}/> Overview</Link>
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><div className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-slate-400">Sales / Opportunities</div><h1 className="text-3xl font-bold">Sales pipeline</h1><p className="mt-2 text-sm text-slate-500">Track deals and expected business value.</p></div><div className="rounded-xl border border-slate-200 bg-white px-4 py-3"><TrendingUp className="mr-2 inline text-indigo-600" size={17}/><strong>{new Intl.NumberFormat("en-EG",{style:"currency",currency:"EGP",maximumFractionDigits:0}).format(total)}</strong><span className="ml-2 text-xs text-slate-400">Open EGP value</span></div></div>
-    {params.error&&<p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">Could not save this deal. Check the required fields and try again.</p>}
-    <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5"><h2 className="mb-4 flex items-center gap-2 font-semibold"><Plus size={17}/> Add opportunity</h2><form action={createDealAction} className="grid gap-3 md:grid-cols-5">
-      <label className="text-xs font-semibold text-slate-600 md:col-span-2">Deal title<input name="title" required maxLength={160} placeholder="Website redesign" className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal"/></label>
-      <label className="text-xs font-semibold text-slate-600 md:col-span-2">Client<select name="client_id" required defaultValue="" className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal"><option value="" disabled>Select client</option>{(clients??[]).map(c=><option key={c.id} value={c.id}>{c.display_name}</option>)}</select></label>
-      <label className="text-xs font-semibold text-slate-600">Value (EGP)<input name="amount" type="number" min="0" step="0.01" defaultValue="0" className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal"/></label>
-      <label className="text-xs font-semibold text-slate-600">Stage<select name="stage" className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal"><option value="new">New</option><option value="qualified">Qualified</option><option value="proposal">Proposal</option><option value="negotiation">Negotiation</option><option value="won">Won</option><option value="lost">Lost</option></select></label>
-      <label className="text-xs font-semibold text-slate-600">Probability %<input name="probability" type="number" min="0" max="100" defaultValue="10" className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal"/></label>
-      <div className="flex items-end"><button className="rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white">Save opportunity</button></div>
-    </form></section>
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">{error?<p className="p-6 text-sm text-rose-700">The sales pipeline table is unavailable. Apply the latest database migrations.</p>:!(deals??[]).length?<p className="p-12 text-center text-sm text-slate-400">No opportunities yet. Add the first deal above.</p>:(deals??[]).map(d=><div key={d.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5 last:border-0"><div><h3 className="font-semibold">{d.title}</h3><p className="mt-1 text-xs text-slate-400">{clientNames.get(d.client_id) || "Client"} · {d.probability}% probability</p></div><div className="flex items-center gap-4"><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs capitalize text-indigo-600">{d.stage}</span><strong className="text-sm">{new Intl.NumberFormat("en-EG",{style:"currency",currency:d.currency_code||"EGP",maximumFractionDigits:0}).format(Number(d.amount))}</strong></div></div>)}</section>
+  const clientNames = new Map((clients ?? []).map(c => [c.id, c.display_name]));
+  const active = (deals ?? []).filter(d => !["won", "lost"].includes(d.stage));
+  const total = active.filter(d => d.currency_code === "EGP").reduce((sum, d) => sum + Number(d.amount || 0), 0);
+  const weighted = active.filter(d => d.currency_code === "EGP").reduce((sum, d) => sum + Number(d.amount || 0) * Number(d.probability || 0) / 100, 0);
+  const counts = stages.map(stage => ({ stage, items: (deals ?? []).filter(d => d.stage === stage) }));
+  return <main className="cf-module-page"><div className="cf-module-wrap">
+    <Link href="/" className="cf-module-back"><ArrowLeft size={15}/> Overview</Link>
+    <header className="cf-module-heading"><div><p className="cf-eyebrow">Sales <span>/</span> Opportunities</p><h1>Sales pipeline</h1><p>See what is moving, what needs attention, and what may close next.</p></div><div className="cf-module-summary"><span>Open EGP value</span><strong>{money(total)}</strong><small>Weighted forecast · {money(weighted)}</small></div></header>
+    {params.error && <p role="alert" className="cf-module-alert">Could not save this opportunity. Check the required fields and try again.</p>}
+    <section className="cf-pipeline-stats"><div><span>Open opportunities</span><strong>{active.length}</strong></div><div><span>Won deals</span><strong>{(deals ?? []).filter(d => d.stage === "won").length}</strong></div><div><span>Lost deals</span><strong>{(deals ?? []).filter(d => d.stage === "lost").length}</strong></div><div><span>Weighted forecast</span><strong>{money(weighted)}</strong></div></section>
+    <section className="cf-module-panel cf-create-panel"><div className="cf-module-panel-title"><div className="cf-module-icon"><Plus size={17}/></div><div><h2>Add an opportunity</h2><p>Connect a potential sale to an existing client.</p></div></div>
+      <form action={createDealAction} className="cf-pipeline-form">
+        <label>Deal title<input name="title" required maxLength={160} placeholder="Website redesign"/></label>
+        <label>Client<select name="client_id" required defaultValue=""><option value="" disabled>Select client</option>{(clients ?? []).map(c => <option key={c.id} value={c.id}>{c.display_name}</option>)}</select></label>
+        <label>Value (EGP)<input name="amount" type="number" min="0" step="0.01" defaultValue="0"/></label>
+        <label>Stage<select name="stage" defaultValue="new">{stages.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase()+s.slice(1)}</option>)}</select></label>
+        <label>Probability %<input name="probability" type="number" min="0" max="100" defaultValue="10"/></label>
+        <button type="submit" className="cf-module-primary">Save opportunity</button>
+      </form>
+    </section>
+    <section className="cf-pipeline-board">{error ? <div className="cf-module-empty">The sales pipeline could not be loaded. Check the workspace database connection.</div> : counts.map(({stage,items}) => <div className="cf-pipeline-column" key={stage}><header><span>{stage}</span><b>{items.length}</b></header>{items.length ? items.map(d => <article className="cf-deal-card" key={d.id}><h3>{d.title}</h3><p>{clientNames.get(d.client_id) || "Client"}</p><div><strong>{money(Number(d.amount || 0), d.currency_code || "EGP")}</strong><span>{d.probability}% likely</span></div>{d.expected_close_date && <small>Expected {new Date(d.expected_close_date).toLocaleDateString()}</small>}</article>) : <div className="cf-pipeline-empty">No deals here yet</div>}</div>)}</section>
+    <p className="cf-module-footnote"><BriefcaseBusiness size={13}/> Opportunities are shared with both workspace partners.</p>
   </div></main>;
 }
