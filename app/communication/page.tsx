@@ -20,7 +20,7 @@ export default async function CommunicationPage({ searchParams }: { searchParams
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [{ data: clients, error: clientsError }, { data: logs, error: logsError }] = await Promise.all([
+  const [{ data: clients, error: clientsError }, { data: logs, error: logsError }, { data: allClients }] = await Promise.all([
     supabase.from("clients").select("id,display_name,phone").is("archived_at", null).order("display_name"),
     supabase.from("communication_logs").select("id,client_id,channel,direction,subject,message,sent_at,created_at").order("created_at", { ascending: false }).limit(100)
   ]);
@@ -50,7 +50,7 @@ export default async function CommunicationPage({ searchParams }: { searchParams
                 <p><Link href={"/clients/" + log.client_id}>{clientNames.get(log.client_id) || "Client record"} <ArrowUpRight size={12}/></Link><span>·</span>{meta.label}</p>
                 <div className="cf-communication-message-preview">{log.message}</div>
               </div>
-              <time>{new Date(log.sent_at || log.created_at).toLocaleString("en-EG", { dateStyle: "medium", timeStyle: "short" })}</time>
+              <time>{new Date(log.sent_at || log.created_at).toLocaleString("en-EG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" })}</time>
             </article>;
           })}</div>}
       </section>
