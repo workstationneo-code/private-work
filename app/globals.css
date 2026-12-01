@@ -662,3 +662,6 @@ body{background:var(--cf-bg);color:var(--cf-ink)}
 .cf-invoice-history>span{color:#938d81;font-size:9px}
 @media(max-width:760px){.cf-invoice-payment-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.cf-invoice-card{padding:15px}.cf-invoice-totals{grid-template-columns:1fr}.cf-invoice-payment-form{grid-template-columns:1fr}}
+
+.cf-invoice-issue{display:flex;justify-content:flex-end;margin-top:12px}
+.cf-invoice-issue button{min-height:32px}
