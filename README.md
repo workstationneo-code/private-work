@@ -28,7 +28,7 @@ AI assistance and automations are intentionally unavailable until a free provide
 
 ## Localization status
 
-The workspace interface is currently English. The communication composer includes ready-to-edit English and Arabic templates. Full Arabic page translations and RTL layout are still outstanding.
+Workspace Settings now supports English/Arabic language preference, Cairo and other timezone choices, and seven default currencies. Arabic enables right-to-left document direction and Arabic navigation labels. The communication composer includes editable English and Arabic templates. Individual module page content is not yet fully translated.
 
 ## Product rules
 
